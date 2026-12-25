@@ -61,7 +61,7 @@ export default function Frames() {
     if (!PHOTOS.length) return;
     const ids = PHOTOS.map(p => p.id).join(",");
     fetch(`/api/likes?ids=${ids}`)
-      .then(r => r.json())
+      .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(data => {
         if (typeof data === "object" && !data.error) {
           setLikes(prev => ({ ...prev, ...data }));
