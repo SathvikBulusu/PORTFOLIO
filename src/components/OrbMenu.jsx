@@ -4,6 +4,9 @@ import { useState, useEffect, useRef, useMemo } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+gsap.registerPlugin(ScrollTrigger);
 
 const NAV_ITEMS = [
   { label: "Journey",    href: "#journey" },
@@ -161,6 +164,9 @@ function OrbCanvas({ active }) {
       camera={{ position: [0, 0, ORB_CAM_Z], fov: 38 }}
       style={{ width: "100%", height: "100%", display: "block" }}
       gl={{ alpha: true, antialias: true }}
+      /* Measure layout size, not the on-screen size: the entrance animation scales
+         the orb up, and measuring mid-animation left it at 60% until a scroll. */
+      resize={{ offsetSize: true }}
     >
       <OrbScene active={active} />
     </Canvas>
@@ -172,6 +178,7 @@ function OrbCanvas({ active }) {
 ───────────────────────────────────────────────────────────── */
 export default function OrbMenu() {
   const [open, setOpen] = useState(false);
+  const [onDark, setOnDark] = useState(false);
 
   const wrapRef  = useRef(null);
   const orbRef   = useRef(null);
@@ -189,6 +196,18 @@ export default function OrbMenu() {
       { opacity: 0, scale: 0.6, y: 16 },
       { opacity: 1, scale: 1, y: 0, duration: 1.0, delay: 2.8, ease: "back.out(1.6)" }
     );
+  }, []);
+
+  /* The label turns light while the green Moneyview screen is behind it */
+  useEffect(() => {
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const st = ScrollTrigger.create({
+      trigger: "#work",
+      start: still ? "top 85%" : "top -165%",
+      end: "bottom 85%",
+      onToggle: self => setOnDark(self.isActive),
+    });
+    return () => st.kill();
   }, []);
 
   useEffect(() => {
@@ -289,8 +308,7 @@ export default function OrbMenu() {
         <span style={{
           fontFamily: "'Space Mono',monospace", fontSize: ".46rem",
           letterSpacing: ".22em", textTransform: "uppercase",
-          color: open ? "#9DB8F2" : "#F9F9F7", transition: "color .3s",
-          background: "#0A0A0B", borderRadius: 100, padding: "4px 10px",
+          color: open ? "#7FA0E8" : onDark ? "#F9F9F7" : "#555", transition: "color .3s",
         }}>
           menu
         </span>

@@ -92,7 +92,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:2;opa
 @media(max-width:640px){
   /* OrbMenu — move closer to edge on mobile */
   .orb-wrap{bottom:12px!important;right:10px!important;}
-  .orb-canvas{width:68px;height:68px;}
+  .orb-canvas{width:110px;height:110px;}
   /* Section padding */
   section#journey,section#skills,section#projects,section#frames,section#writing{
     padding-left:20px!important;padding-right:20px!important;
