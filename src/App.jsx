@@ -132,19 +132,27 @@ function useIST() {
   return t;
 }
 
+/* Real visitor count from Redis. A browser counts as a visitor once, and as a
+   visit once per tab session, so refreshing does not inflate either number.
+   If the counter is unreachable, nothing is shown. */
 function useViews() {
   const [v, setV] = useState(null);
   useEffect(() => {
-    /* POST increments the real counter in Vercel KV.
-       Falls back to localStorage if KV is not set up yet. */
-    fetch("/api/visitors", { method: "POST" })
-      .then(r => r.json())
-      .then(d => { if (d.count > 0) setV(Number(d.count).toLocaleString()); })
-      .catch(() => {
-        const n = parseInt(localStorage.getItem("at23_v") || "1247") + 1;
-        localStorage.setItem("at23_v", n.toString());
-        setV(n.toLocaleString());
-      });
+    const read = (store, k) => { try { return store.getItem(k); } catch { return null; } };
+    const save = (store, k) => { try { store.setItem(k, "1"); } catch {} };
+    const isNew   = !read(localStorage, "at23_seen");
+    const counted = !isNew && read(sessionStorage, "at23_visit");
+    fetch("/api/visitors", counted ? {} : {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ isNew }),
+    })
+      .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(d => {
+        save(localStorage, "at23_seen"); save(sessionStorage, "at23_visit");
+        if (d.visitors > 0) setV(d.visitors);
+      })
+      .catch(() => {});
   }, []);
   return v;
 }
@@ -545,7 +553,7 @@ function Hero({ onStory, storyOpen }) {
       <div className="hero-bar" style={{ position:"absolute", top:40, left:48, right:48, display:"flex", justifyContent:"space-between", alignItems:"flex-start", zIndex:3 }}>
         <div>
           <div style={{ fontFamily:"'Array',monospace", fontSize:"2.4rem", letterSpacing:".12em", textTransform:"uppercase", color:"#0A0A0B", lineHeight:1 }}>AT23</div>
-          {views && <div style={{ fontFamily:"'Space Mono',monospace", fontSize:".5rem", letterSpacing:".2em", textTransform:"uppercase", color:"#555", marginTop:7 }}>{views} visitors</div>}
+          {views && <div style={{ fontFamily:"'Space Mono',monospace", fontSize:".5rem", letterSpacing:".2em", textTransform:"uppercase", color:"#555", marginTop:7 }}>{views.toLocaleString()} {views === 1 ? "visitor" : "visitors"}</div>}
         </div>
         <div className="hero-bar-right" style={{ display:"flex", flexDirection:"column", alignItems:"flex-end", gap:12 }}>
           <div style={{ fontFamily:"'Space Mono',monospace", fontSize:".54rem", letterSpacing:".14em", color:"#555", textAlign:"right", lineHeight:1.7 }}>LOCAL TIME<br />{time} IST</div>
