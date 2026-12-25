@@ -15,11 +15,9 @@ export default function LocationBox() {
   const [viewBox, setViewBox] = useState({ w: 1000, h: 500 });
   
   const canvasRef = useRef(null);
-  const wrapRef   = useRef(null);
   const rafRef    = useRef(null);
   const mouseRef  = useRef({ x: -9999, y: -9999 });
   
-  const transformRef = useRef({ sx: 1, sy: 1, panX: 0, panY: 0, dpr: 1 });
 
   /* 1. Load SVG, extract land points */
   useEffect(() => {
@@ -101,7 +99,6 @@ export default function LocationBox() {
     const PAN_X = (canvas.width * 0.40) - (INDIA_X * sx);
     const PAN_Y = (canvas.height * 0.50) - (INDIA_Y * sy);
 
-    transformRef.current = { sx, sy, panX: PAN_X, panY: PAN_Y, dpr };
 
     const onMove = e => {
       const r = canvas.getBoundingClientRect();
@@ -176,37 +173,10 @@ export default function LocationBox() {
     };
   }, [particles, viewBox]);
 
-  /* 3. Click detection with coordinate logger retained */
-  const onCanvasClick = e => {
-    const r = canvasRef.current.getBoundingClientRect();
-    const { sx, sy, panX, panY, dpr } = transformRef.current;
-    
-    const clickX = (e.clientX - r.left) * dpr;
-    const clickY = (e.clientY - r.top)  * dpr;
-
-    const px = (clickX - panX) / sx;
-    const py = (clickY - panY) / sy;
-    
-    console.log(`📍 Map clicked! Set INDIA_X = ${Math.round(px)} and INDIA_Y = ${Math.round(py)}`);
-    
-    const HIT = 40; 
-    if (Math.abs(px - INDIA_X) < HIT && Math.abs(py - INDIA_Y) < HIT) {
-      setOpen(o => !o);
-    }
-  };
-
-  useEffect(() => {
-    if (!open) return;
-    const close = e => {
-      if (wrapRef.current && !wrapRef.current.contains(e.target)) setOpen(false);
-    };
-    document.addEventListener("mousedown", close);
-    return () => document.removeEventListener("mousedown", close);
-  }, [open]);
-
   return (
     <div 
-      ref={wrapRef} 
+      onMouseEnter={() => setOpen(true)}
+      onMouseLeave={() => setOpen(false)}
       style={{ 
         position: "relative", 
         display: "inline-block",
@@ -230,8 +200,7 @@ export default function LocationBox() {
       }}>
         <canvas
           ref={canvasRef}
-          onClick={onCanvasClick}
-          style={{ display: "block", cursor: "crosshair" }}
+          style={{ display: "block", cursor: "default" }}
         />
       </div>
 

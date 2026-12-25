@@ -6,6 +6,7 @@ import * as THREE from "three";
 import gsap from "gsap";
 
 const NAV_ITEMS = [
+  { label: "Journey",    href: "#journey" },
   { label: "Work",       href: "#work" },
   { label: "Thoughts",   href: "#writing" },
   { label: "Projects",   href: "#projects" },
@@ -33,7 +34,6 @@ const SOCIALS = [
 ═══════════════════════════════════════════════════════════════ */
 
 /* ── SIZE ── */
-const ORB_CANVAS = 175;
 const ORB_CAM_Z  = 5.4;
 
 /* ── DIAMOND DIMENSIONS (bipyramid: radius = belt width, halfHeight = apex distance) ── */
@@ -159,7 +159,7 @@ function OrbCanvas({ active }) {
   return (
     <Canvas
       camera={{ position: [0, 0, ORB_CAM_Z], fov: 38 }}
-      style={{ width: ORB_CANVAS, height: ORB_CANVAS, display: "block" }}
+      style={{ width: "100%", height: "100%", display: "block" }}
       gl={{ alpha: true, antialias: true }}
     >
       <OrbScene active={active} />
@@ -176,6 +176,13 @@ export default function OrbMenu() {
   const wrapRef  = useRef(null);
   const orbRef   = useRef(null);
   const popupRef = useRef(null);
+  const closeTimer = useRef(null);
+
+  /* Mouse: opens on hover, closes shortly after leaving (the delay lets the
+     pointer cross the gap to the popup). Touch and keyboard toggle it. */
+  const onEnter = e => { if (e.pointerType !== "mouse") return; clearTimeout(closeTimer.current); setOpen(true); };
+  const onLeave = e => { if (e.pointerType !== "mouse") return; closeTimer.current = setTimeout(() => setOpen(false), 220); };
+  useEffect(() => () => clearTimeout(closeTimer.current), []);
 
   useEffect(() => {
     gsap.fromTo(orbRef.current,
@@ -218,7 +225,10 @@ export default function OrbMenu() {
   return (
     <div
       ref={wrapRef}
-      style={{
+      className="orb-wrap"
+      onPointerEnter={onEnter}
+      onPointerLeave={onLeave}
+      style={{ pointerEvents: "none",
         position: "fixed", bottom: 80, right: 28, zIndex: 800,
         display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 8,
       }}
@@ -265,22 +275,24 @@ export default function OrbMenu() {
 
       <div
         ref={orbRef}
-        data-cursor={open ? "Close" : "Menu"}
-        onClick={() => setOpen(o => !o)}
-        style={{
+        role="button" tabIndex={0} aria-label="Menu" aria-expanded={open}
+        onClick={e => { if (e.nativeEvent.pointerType !== "mouse") setOpen(o => !o); }}
+        onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setOpen(o => !o); } if (e.key === "Escape") setOpen(false); }}
+        style={{ pointerEvents: "auto",
           opacity: 0, cursor: "pointer",
           display: "flex", flexDirection: "column", alignItems: "center", gap: 6,
           filter: `drop-shadow(0 0 ${open ? 20 : 9}px rgba(224,184,136,${open ? 0.55 : 0.3}))`,
           transition: "filter .4s ease",
         }}
       >
-        <OrbCanvas active={open} />
+        <div className="orb-canvas"><OrbCanvas active={open} /></div>
         <span style={{
           fontFamily: "'Space Mono',monospace", fontSize: ".46rem",
           letterSpacing: ".22em", textTransform: "uppercase",
-          color: open ? "#7FA0E8" : "#555", transition: "color .3s",
+          color: open ? "#9DB8F2" : "#F9F9F7", transition: "color .3s",
+          background: "#0A0A0B", borderRadius: 100, padding: "4px 10px",
         }}>
-          {open ? "close" : "menu"}
+          menu
         </span>
       </div>
     </div>
