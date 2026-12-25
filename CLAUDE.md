@@ -35,7 +35,7 @@ The app is a single-page portfolio with a scroll-based layout. All sections are 
 | `components/Projects.jsx` | Projects section — currently heading + "More coming soon", no project cards |
 | `components/Frames.jsx` | Photo gallery (`src/photos/`) with an optional like button, no lightbox |
 | `components/LocationBox.jsx` | Location box in the hero, bottom-left (hidden on mobile) |
-| `api/visitors.js`, `api/likes.js` | Upstash Redis handlers. Written to live at project-root `/api/`, but currently in `src/api/` |
+| `api/visitors.js`, `api/likes.js` | Vercel functions at the project root, using the Redis client in `api/_redis.js` (database variables are prefixed `august_stone_`; previews count under separate keys) |
 | `components/Writing.jsx` | Writing list by month; a post becomes a link once it has a real `href` |
 | `components/PrimaDiagram.jsx` | Pure SVG architecture diagram for the PRIMA product |
 | `components/Footer.jsx` | Footer with contact links |
@@ -50,7 +50,7 @@ The app is a single-page portfolio with a scroll-based layout. All sections are 
 
 **Fonts:** Three custom font families — `Array` (display/headings, from `/fonts/`), `Nippo` (body, from `/fonts/`), `Space Mono` (Google Fonts, labels/meta). CSS is injected as a template literal in `App.jsx`. Known issue: the Nippo `@font-face` rules point to `.woff2` files that don't exist; only `Nippo-Light.otf` is in `public/fonts/`.
 
-**Visitor count:** `useViews()` in `App.jsx` POSTs to `/api/visitors`; if that fails it falls back to a localStorage count seeded at 1247. Likes in `Frames.jsx` use `/api/likes` with a localStorage fallback.
+**Visitor count:** `useViews()` in `App.jsx` calls `/api/visitors`. A browser counts once as a visitor and once per tab session as a visit. If the call fails, no number is shown; never add a made-up fallback. `npm run dev` does not serve `/api`, so the count is hidden locally. Likes in `Frames.jsx` use `/api/likes` with a localStorage fallback. Vercel Web Analytics loads from `index.html`.
 
 ## Working rules
 
