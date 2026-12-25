@@ -27,22 +27,22 @@ The app is a single-page portfolio with a scroll-based layout. All sections are 
 
 | File | Role |
 |------|------|
-| `App.jsx` | Root — loader, hero, story popup, page assembly |
+| `App.jsx` | Root — loader, hero, global CSS, page assembly |
 | `components/LenisProvider.jsx` | Singleton Lenis instance + GSAP ScrollTrigger bridge. Exports `useLenis()`, `useGsapReveal()`, `getLenis()` |
 | `components/OrbMenu.jsx` | Fixed bottom-right 3D nav orb (R3F Canvas + GSAP popup) |
-| `components/Work.jsx` | Work experience section — multi-step overlay flow (Moneyview) |
-| `components/useWorkflow.jsx` | `useWorkFlow()` hook — state machine (closed → transitioning → categories → detail) for Work overlay |
+| `components/Work.jsx` | Moneyview section, scroll only: a sticky stage where a box loads and opens (GSAP scrub), then Prima, AI Agents and Analytics |
+| `components/Journey.jsx` | `Journey` (four eras) and `Skills` page sections |
 | `components/Projects.jsx` | Projects section — currently heading + "More coming soon", no project cards |
-| `components/Frames.jsx` | Photo gallery (`src/photos/`) with fullscreen viewer and likes |
+| `components/Frames.jsx` | Photo gallery (`src/photos/`) with an optional like button, no lightbox |
 | `components/LocationBox.jsx` | Location box in the hero, bottom-left (hidden on mobile) |
 | `api/visitors.js`, `api/likes.js` | Upstash Redis handlers. Written to live at project-root `/api/`, but currently in `src/api/` |
-| `components/Writing.jsx` | Writing section with month-bar visualization |
+| `components/Writing.jsx` | Writing list by month; a post becomes a link once it has a real `href` |
 | `components/PrimaDiagram.jsx` | Pure SVG architecture diagram for the PRIMA product |
 | `components/Footer.jsx` | Footer with contact links |
 
 ### Key patterns
 
-**Scroll locking in overlays:** When the Work overlay opens, `lenis.stop()` is called. Scrollable overlay panels use `data-lenis-prevent` attribute so Lenis releases native scroll to those elements. Closing calls `lenis.start()`.
+**Scroll, not clicks:** content must never sit behind a click, popup or overlay. Reveal it on scroll. Only real links, the optional photo like and the touch menu respond to clicks.
 
 **GSAP reveal:** Elements with className `rv` (opacity:0 in CSS) are animated in on scroll via `useGsapReveal()` in `LenisProvider.jsx`. Dynamic/conditional content must NOT use `rv` (it would stay invisible when conditionally rendered after scroll position has passed).
 
@@ -51,15 +51,6 @@ The app is a single-page portfolio with a scroll-based layout. All sections are 
 **Fonts:** Three custom font families — `Array` (display/headings, from `/fonts/`), `Nippo` (body, from `/fonts/`), `Space Mono` (Google Fonts, labels/meta). CSS is injected as a template literal in `App.jsx`. Known issue: the Nippo `@font-face` rules point to `.woff2` files that don't exist; only `Nippo-Light.otf` is in `public/fonts/`.
 
 **Visitor count:** `useViews()` in `App.jsx` POSTs to `/api/visitors`; if that fails it falls back to a localStorage count seeded at 1247. Likes in `Frames.jsx` use `/api/likes` with a localStorage fallback.
-
-### Work overlay state machine
-
-```
-closed → [open()] → transitioning → [transitionDone()] → categories → [select(cat)] → detail
-                                         ↑                                  ↑
-                                    [back()]  ←─────────────────────────────┘
-                                    [close()] closes from any step back to closed
-```
 
 ## Working rules
 
