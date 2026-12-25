@@ -3,7 +3,6 @@
 import { useRef, useState, useEffect } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { getLenis } from "./LenisProvider";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -49,76 +48,9 @@ const Heart = ({ filled }) => (
   </svg>
 );
 
-/* ── Fullscreen photo viewer ── */
-function PhotoView({ photo, likes, userLiked, onLike, onClose }) {
-  const ref = useRef();
-
-  useEffect(() => {
-    getLenis()?.stop();
-    document.body.style.overflow = "hidden";
-    gsap.fromTo(ref.current, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" });
-    const onKey = e => { if (e.key === "Escape") close(); };
-    window.addEventListener("keydown", onKey);
-    return () => { document.body.style.overflow = ""; getLenis()?.start(); window.removeEventListener("keydown", onKey); };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const close = () =>
-    gsap.to(ref.current, { opacity: 0, duration: 0.22, ease: "power2.in", onComplete: onClose });
-
-  const count  = likes[photo.id] || 0;
-  const isLiked = userLiked.has(photo.id);
-
-  return (
-    <div ref={ref} onClick={close} style={{
-      position: "fixed", inset: 0, zIndex: 990,
-      background: "rgba(4,4,6,0.94)", backdropFilter: "blur(12px)",
-      WebkitBackdropFilter: "blur(12px)",
-      display: "flex", alignItems: "center", justifyContent: "center",
-      padding: "40px 20px", opacity: 0,
-    }}>
-      <button onClick={close} style={{
-        position: "fixed", top: 24, right: 28, zIndex: 3,
-        background: "none", border: "none", cursor: "pointer",
-        fontFamily: ARRAY, fontSize: "1.4rem", color: "#F9F9F7",
-      }}>✕</button>
-
-      <div onClick={e => e.stopPropagation()} style={{
-        display: "flex", flexDirection: "column", alignItems: "center",
-        maxWidth: "90vw", maxHeight: "88vh", gap: 18,
-      }}>
-        <img src={photo.src} alt="" style={{
-          maxWidth: "100%", maxHeight: "78vh", objectFit: "contain",
-          boxShadow: "0 20px 60px rgba(0,0,0,0.5)",
-        }} />
-
-        {/* Toggle like button — one press likes, second press unlikes */}
-        <button
-          onClick={() => onLike(photo.id)}
-          style={{
-            display: "inline-flex", alignItems: "center", gap: 10,
-            padding: "9px 20px",
-            background: isLiked ? "rgba(230,57,111,0.15)" : "rgba(255,255,255,0.08)",
-            border: `1px solid ${isLiked ? "rgba(230,57,111,0.5)" : "rgba(255,255,255,0.18)"}`,
-            borderRadius: 100, cursor: "pointer",
-            fontFamily: MONO, fontSize: ".62rem", letterSpacing: ".14em",
-            textTransform: "uppercase",
-            color: isLiked ? "#e6396f" : "#F9F9F7",
-            transition: "all .2s",
-          }}
-        >
-          <Heart filled={isLiked} />
-          {count} {count === 1 ? "like" : "likes"}
-        </button>
-      </div>
-    </div>
-  );
-}
-
 export default function Frames() {
   const [likes,     setLikes]     = useState(loadCounts);
   const [userLiked, setUserLiked] = useState(loadUserLiked);
-  const [openPhoto, setOpenPhoto] = useState(null);
 
   const sectionRef = useRef(null);
   const headingRef = useRef(null);
@@ -209,67 +141,34 @@ export default function Frames() {
         </div>
       </div>
 
-      <div ref={gridRef} style={{
-        display: "grid",
-        gridTemplateColumns: "repeat(4, 1fr)",
-        gap: 12,
-        maxWidth: 1400, margin: "0 auto",
-      }}>
+      <div ref={gridRef} className="frames-grid">
         {PHOTOS.map(p => {
           const count   = likes[p.id] || 0;
           const isLiked = userLiked.has(p.id);
           return (
-            <div
-              key={p.id}
-              className="ftile"
-              onClick={() => setOpenPhoto(p)}
-              data-cursor="Open"
-              style={{
-                position: "relative", aspectRatio: "4/3",
-                overflow: "hidden", background: "#ECEAE4",
-                cursor: "pointer", opacity: 0,
-              }}
-              onMouseEnter={e => {
-                e.currentTarget.querySelector("img").style.transform = "scale(1.05)";
-                const lk = e.currentTarget.querySelector(".flike");
-                if (lk) lk.style.opacity = "1";
-              }}
-              onMouseLeave={e => {
-                e.currentTarget.querySelector("img").style.transform = "";
-                const lk = e.currentTarget.querySelector(".flike");
-                if (lk) lk.style.opacity = (count > 0 || isLiked) ? "1" : "0";
-              }}
-            >
+            <div key={p.id} className="ftile" style={{ position: "relative", aspectRatio: "4/3", overflow: "hidden", background: "#ECEAE4", opacity: 0 }}>
               <img src={p.src} alt="" draggable={false}
-                style={{ width: "100%", height: "100%", objectFit: "cover", display: "block", transition: "transform .5s ease" }}
+                style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
               />
-              <div className="flike" style={{
-                position: "absolute", bottom: 10, right: 10,
-                display: "inline-flex", alignItems: "center", gap: 6,
-                padding: "4px 10px", borderRadius: 100,
-                background: "rgba(0,0,0,0.55)",
-                color: isLiked ? "#e6396f" : "#F9F9F7",
-                fontFamily: MONO, fontSize: ".5rem", letterSpacing: ".12em",
-                textTransform: "uppercase",
-                opacity: (count > 0 || isLiked) ? 1 : 0,
-                transition: "opacity .2s",
-              }}>
+              {/* Optional: liking never hides or reveals content */}
+              <button
+                onClick={() => handleLike(p.id)}
+                aria-pressed={isLiked}
+                aria-label={`Like this photo, ${count} ${count === 1 ? "like" : "likes"}`}
+                style={{
+                  position: "absolute", bottom: 14, left: 14,
+                  display: "inline-flex", alignItems: "center", gap: 8,
+                  padding: "8px 14px", borderRadius: 100, border: "none", cursor: "pointer",
+                  background: "rgba(0,0,0,0.55)", color: isLiked ? "#ff7fa6" : "#F9F9F7",
+                  fontFamily: MONO, fontSize: ".64rem",
+                }}
+              >
                 <Heart filled={isLiked} /> {count}
-              </div>
+              </button>
             </div>
           );
         })}
       </div>
-
-      {openPhoto && (
-        <PhotoView
-          photo={openPhoto}
-          likes={likes}
-          userLiked={userLiked}
-          onLike={handleLike}
-          onClose={() => setOpenPhoto(null)}
-        />
-      )}
     </section>
   );
 }

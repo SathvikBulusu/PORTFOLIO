@@ -1,37 +1,41 @@
-import { useRef, useEffect } from "react";
+/* src/components/Work.jsx — Moneyview, told entirely through scroll.
+   1. A box "loads" (the wave draws) as the visitor scrolls
+   2. The box opens to fill the screen
+   3. Prima, the voice agents and the dashboards follow in the page
+   Nothing here needs a click. */
+
+import { useRef } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
-import { getLenis } from "./LenisProvider";
-import { useWorkFlow } from "./useWorkflow";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import PrimaDiagram from "./PrimaDiagram";
 import mvLogo from "../images/mv.jpg";
 
-const MV_LOGO = mvLogo;
+gsap.registerPlugin(ScrollTrigger);
 
 /* ─────────────────────────────────────────────────────────────
    DATA
 ───────────────────────────────────────────────────────────── */
 
+const ROLE   = "Applied AI Intern · Consumer Insights";
+const PERIOD = "Sep 2025 — Jun 2026";
+
 const ORIGIN_STORY = {
   heading: "The Experience",
-  body: " I joined Moneyview's Consumer Insights team to understand how primary & research actually worked before building AI Automations. Spent the first 2 Months in the process of learning how qualitative studies ran, where responses got manually coded, where time actually disappeared. Parallely Started Exploring Voice Agents Along this path and i realised there's no AI infrasturcture for the CI Team, So i started getting accesses to build the foundation first: LLM provider accesses(Gemini, Claude & Open Source Models ( Qwen 3.5 thinking , Nvidia Nemotron , llama3.1 etc)), cloud tooling(Bigquery,GCP).Got set up on Metabase, BigQuery, Cloud Anix, and Confluence. Then started building things that actually mattered.",
+  body: "I joined Moneyview's Consumer Insights team to understand how primary research actually worked before building AI automations. I spent the first 2 months learning how qualitative studies ran, where responses got manually coded, and where time actually disappeared. In parallel I started exploring voice agents, and along the way I realised there was no AI infrastructure for the CI team. So I built the foundation first: LLM provider access (Gemini, Claude and open source models such as Qwen 3.5 Thinking, Nvidia Nemotron and Llama 3.1), cloud tooling (BigQuery, GCP), and set-up on Metabase, Cloud Anix and Confluence. Then I started building things that actually mattered.",
 };
 
-const AI_TAGS = ["Python", "Multi LLM Support", "Async Processing", "Next Js","Shadcn","Analaytics"];         
-
 const PRIMA_ENTRY = {
-  name: "PRIMA",
   problem: "A typical research study means 300–500 people answering 15–20 open-ended questions. Every response needs manual classification. Before PRIMA, that meant one of three things: a team hand-coding responses for days, a colleague's fragile one-column Google Sheets script, or pasting into ChatGPT with no structure, no batching, and no cost tracking.",
   solution: "The strategy was to build a provider-agnostic research platform with structured outputs at the center — not a ChatGPT wrapper. Designed PRIMA around configurable few-shot prompts, enum-constrained JSON schema for consistent outputs, and server-side batch processing to eliminate the browser's 6-connection parallelism limit. Built as a proper product with project management, token cost tracking, and audit logs — something the team could hand off and run independently.",
   techniques: ["Multi-provider inference (Gemini/Claude/Ollama)", "Enum-constrained JSON schema", "Few-shot classification", "Server-side parallel processing", "Prompt caching via systemInstruction"],
   impact: [
-    "71× faster after moving processing server-side — the same dataset went from 9.5 hours to 8 minutes once the browser's 6-connection limit stopped throttling parallelism.",
-    "84% fewer reasoning tokens after tuning the model's thinking-level default, with zero accuracy loss on classification.",
-    "Used by 6 researchers daily — replaced a process that used to take 2–3 days with one that takes minutes.",
+    { n: "71×", t: "faster after moving processing server-side. The same dataset went from 9.5 hours to 8 minutes once the browser's 6-connection limit stopped throttling parallelism." },
+    { n: "84%", t: "fewer reasoning tokens after tuning the model's thinking-level default, with zero accuracy loss on classification." },
+    { n: "6",   t: "researchers using it daily. It replaced a process that used to take 2–3 days with one that takes minutes." },
   ],
 };
 
-/* Voice Agent sub-entries — Internal Tooling removed */
 const VOICE_AGENT_ENTRIES = [
   {
     name: "AI Voice Agents",
@@ -52,8 +56,6 @@ const VOICE_AGENT_ENTRIES = [
     why: "The bottleneck kept showing up across projects. A one-time build was the only answer that actually scaled.",
   },
 ];
-
-const ANALYTICS_TAGS = ["Streamlit", "Metabase", "BigQuery", "SQL"];
 
 const ANALYTICS_ENTRIES = [
   {
@@ -91,456 +93,249 @@ const RESEARCH_LINE =
 const ARRAY = "'Array', monospace";
 const NIPPO = "'Nippo', sans-serif";
 const MONO  = "'Space Mono', monospace";
+const GREEN = "#0F3D2A";
+
+const bodyText = { fontFamily: NIPPO, fontWeight: 300, fontSize: "1rem", color: "#444", lineHeight: 1.75 };
+const autoGrid = min => ({ display: "grid", gridTemplateColumns: `repeat(auto-fit, minmax(min(100%, ${min}px), 1fr))` });
 
 const SectionLabel = ({ text }) => (
   <div style={{
-    fontFamily: MONO, fontSize: ".72rem", letterSpacing: ".16em",
+    fontFamily: MONO, fontSize: ".68rem", letterSpacing: ".16em",
     textTransform: "uppercase", color: "#555", fontWeight: 700, marginBottom: 8,
   }}>
     {text}
   </div>
 );
 
-const H2Block = ({ text }) => (
-  <div style={{ display: "flex", alignItems: "center", gap: 16, marginBottom: 36 }}>
-    <div style={{ width: 3, minHeight: 34, background: "#9333EA", flexShrink: 0, borderRadius: 2 }} />
-    <div style={{
-      fontFamily: ARRAY, fontSize: "clamp(1.7rem,3vw,2.4rem)",
-      letterSpacing: ".03em", textTransform: "uppercase",
-      color: "#0A0A0B", fontWeight: 700,
+/* Chapter heading on the green background */
+const Chapter = ({ title, note }) => (
+  <div className="work-in" style={{ margin: "110px 0 32px" }}>
+    <h3 style={{
+      fontFamily: ARRAY, fontWeight: 600, fontSize: "clamp(1.8rem,4.4vw,3.2rem)",
+      letterSpacing: ".03em", textTransform: "uppercase", color: "#F9F9F7", lineHeight: 1.1,
     }}>
-      {text}
-    </div>
+      {title}
+    </h3>
+    <p style={{ fontFamily: NIPPO, fontWeight: 300, fontSize: "1rem", color: "#a8c0b0", marginTop: 10, lineHeight: 1.6 }}>{note}</p>
   </div>
+);
+
+const Card = ({ children, style }) => (
+  <div className="work-in" style={{
+    background: "#F9F9F7", borderRadius: 14, padding: "clamp(24px,4vw,48px)",
+    boxShadow: "0 24px 60px rgba(0,0,0,0.28)", minWidth: 0, ...style,
+  }}>
+    {children}
+  </div>
+);
+
+const EntryCard = ({ e }) => (
+  <Card style={{ padding: "clamp(24px,3vw,36px)" }}>
+    <h4 style={{ fontFamily: ARRAY, fontWeight: 600, fontSize: "1.3rem", letterSpacing: ".02em", textTransform: "uppercase", color: "#0A0A0B", lineHeight: 1.2, marginBottom: 20 }}>
+      {e.name}
+    </h4>
+    <SectionLabel text="Problem" />
+    <p style={{ ...bodyText, marginBottom: 18 }}>{e.problem}</p>
+    <SectionLabel text="Solution" />
+    <p style={{ ...bodyText, marginBottom: 18 }}>{e.solution}</p>
+    <SectionLabel text="Why I did this" />
+    <p style={{ ...bodyText, color: "#666", fontStyle: "italic" }}>{e.why}</p>
+  </Card>
 );
 
 /* ─────────────────────────────────────────────────────────────
    COMPONENT
 ───────────────────────────────────────────────────────────── */
 export default function Work() {
-  const { step, category, open, transitionDone, select, back, close } = useWorkFlow();
-
-  const waveOverlayRef      = useRef(null);
-  const revealMaskRef       = useRef(null);
-  const logoRef             = useRef(null);
-  const catRef              = useRef(null);
-  const detailRef           = useRef(null);
-  const categoriesScrollRef = useRef(null);
-
-  useEffect(() => {
-    const lenis = getLenis();
-    if (step === "closed") {
-      lenis?.start();
-      document.body.style.overflow = "";
-    } else {
-      lenis?.stop();
-      document.body.style.overflow = "hidden";
-    }
-    return () => { document.body.style.overflow = ""; };
-  }, [step]);
+  const sectionRef = useRef(null);
+  const stageRef   = useRef(null);
+  const boxRef     = useRef(null);
+  const waveRef    = useRef(null);
+  const maskRef    = useRef(null);
+  const pctRef     = useRef(null);
+  const logoRef    = useRef(null);
+  const titleRef   = useRef(null);
 
   useGSAP(() => {
-    if (step !== "transitioning") return;
-    gsap.set(waveOverlayRef.current, { autoAlpha: 0 });
-    gsap.set(revealMaskRef.current, { clipPath: "inset(0 100% 0 0)" });
-    gsap.set(logoRef.current, { opacity: 0, scale: 0.8 });
-    const DRAW_DUR = 2.6;
-    const progress = { p: 0 };
-    let logoTriggered = false;
-    const tl = gsap.timeline({ onComplete: transitionDone });
-    tl.to(waveOverlayRef.current, { autoAlpha: 1, duration: 0.5, ease: "power2.out" })
-      .to(progress, {
-        p: 100, duration: DRAW_DUR, ease: "power1.inOut",
-        onUpdate: () => {
-          const p = progress.p;
-          revealMaskRef.current.style.clipPath = `inset(0 ${100 - p}% 0 0)`;
-          if (!logoTriggered && p >= 50) {
-            logoTriggered = true;
-            gsap.to(logoRef.current, { opacity: 1, scale: 1, duration: 0.4, ease: "power2.out" });
-          }
-        },
-      }, "+=0.15")
-      .to({}, { duration: 0.6 })
-      .to(waveOverlayRef.current, { autoAlpha: 0, duration: 0.55, ease: "power2.inOut" });
-  }, { dependencies: [step] });
+    const mm = gsap.matchMedia();
+    mm.add({
+      small:  "(max-width: 640px)",
+      motion: "(prefers-reduced-motion: no-preference)",
+      still:  "(prefers-reduced-motion: reduce)",
+    }, ctx => {
+      const { small, still } = ctx.conditions;
 
-  useGSAP(() => {
-    if (step === "categories" && catRef.current) {
-      gsap.fromTo(
-        Array.from(catRef.current.children).filter(c => !c.dataset.backdrop),
-        { opacity: 0, y: 18 },
-        { opacity: 1, y: 0, stagger: 0.1, duration: 0.5, ease: "power2.out" }
-      );
-    }
-  }, { dependencies: [step] });
+      /* Reduced motion: show the opened box, skip the loading sequence */
+      if (still) {
+        gsap.set(stageRef.current, { height: "100vh" });
+        gsap.set(boxRef.current, { backgroundColor: GREEN });
+        gsap.set(waveRef.current, { autoAlpha: 0 });
+        gsap.set(logoRef.current, { yPercent: -50, xPercent: -50, y: -120 });
+        return;
+      }
 
-  useGSAP(() => {
-    if (step === "detail" && detailRef.current) {
-      gsap.fromTo(detailRef.current, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" });
-    }
-  }, { dependencies: [step, category] });
+      /* Inset values are tweened as numbers: browsers shorten the clip-path
+         string, which makes GSAP open the box unevenly if it tweens the string. */
+      const load = { p: 0 };
+      const box  = small ? { y: 33, x: 7, r: 18 } : { y: 28, x: 27, r: 18 };
+      const drawBox = () => {
+        boxRef.current.style.clipPath = `inset(${box.y}% ${box.x}% ${box.y}% ${box.x}% round ${box.r}px)`;
+      };
 
-  const hoverOn  = e => { e.currentTarget.style.borderColor="#F9F9F7"; e.currentTarget.style.background="rgba(255,255,255,0.11)"; };
-  const hoverOff = e => { e.currentTarget.style.borderColor="rgba(255,255,255,0.16)"; e.currentTarget.style.background="rgba(255,255,255,0.07)"; };
+      drawBox();
+      gsap.set(boxRef.current,   { backgroundColor: "#111111" });
+      gsap.set(maskRef.current,  { clipPath: "inset(0 100% 0 0)" });
+      gsap.set(logoRef.current,  { xPercent: -50, yPercent: -50, autoAlpha: 0, scale: 0.8 });
+      gsap.set(titleRef.current, { autoAlpha: 0, y: 28 });
 
-  const glassBox = {
-    border: "1px solid rgba(255,255,255,0.16)", borderRadius: 12,
-    padding: "32px 28px", background: "rgba(255,255,255,0.07)",
-    backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)",
-    boxShadow: "0 24px 60px rgba(0,0,0,0.35), 0 4px 16px rgba(0,0,0,0.2)",
-    transition: "border-color .2s, background .2s",
-    boxSizing: "border-box",
-  };
+      gsap.timeline({
+        defaults: { ease: "none" },
+        scrollTrigger: { trigger: stageRef.current, start: "top 55%", end: "bottom bottom", scrub: 0.6 },
+      })
+        /* 1. load inside the box */
+        .to(load, {
+          p: 100, duration: 45,
+          onUpdate: () => {
+            maskRef.current.style.clipPath = `inset(0 ${100 - load.p}% 0 0)`;
+            pctRef.current.textContent = `Loading ${Math.round(load.p)}%`;
+          },
+        }, 0)
+        .to(logoRef.current, { autoAlpha: 1, scale: 1, duration: 10 }, 22)
+        /* 2. the box opens */
+        .to(waveRef.current, { autoAlpha: 0, duration: 8 }, 48)
+        .to(box, { x: 0, y: 0, r: 0, duration: 26, ease: "power1.inOut", onUpdate: drawBox }, 50)
+        .to(boxRef.current, { backgroundColor: GREEN, duration: 26 }, 50)
+        .to(logoRef.current, { y: -120, duration: 18, ease: "power1.inOut" }, 56)
+        .to(titleRef.current, { autoAlpha: 1, y: 0, duration: 14 }, 66)
+        /* 3. hold before the content scrolls in */
+        .to({}, { duration: 12 });
+    });
 
-  /* Shared entry block for voice agents + analytics */
-  const EntryBlock = ({ e, last = false }) => (
-    <div style={{ marginBottom: last ? 0 : 44, paddingBottom: last ? 0 : 44, borderBottom: last ? "none" : "1px solid #ECEAE4" }}>
-      <div style={{ fontFamily: ARRAY, fontSize: "1.5rem", letterSpacing: ".02em", textTransform: "uppercase", color: "#0A0A0B", fontWeight: 700, marginBottom: 18 }}>
-        {e.name}
-      </div>
-      <div style={{ marginBottom: 16 }}>
-        <SectionLabel text="Problem" />
-        <div style={{ fontFamily: NIPPO, fontWeight: 300, fontSize: "1rem", color: "#444", lineHeight: 1.75 }}>{e.problem}</div>
-      </div>
-      <div style={{ marginBottom: 16 }}>
-        <SectionLabel text="Solution" />
-        <div style={{ fontFamily: NIPPO, fontWeight: 300, fontSize: "1rem", color: "#444", lineHeight: 1.75 }}>{e.solution}</div>
-      </div>
-      <div>
-        <SectionLabel text="Why I did this" />
-        <div style={{ fontFamily: NIPPO, fontWeight: 300, fontSize: ".95rem", color: "#777", lineHeight: 1.75, fontStyle: "italic" }}>{e.why}</div>
-      </div>
-    </div>
-  );
+    /* Content cards fade up as they arrive */
+    gsap.utils.toArray(".work-in", sectionRef.current).forEach(el => {
+      gsap.fromTo(el, { opacity: 0, y: 26 }, {
+        opacity: 1, y: 0, duration: 0.6, ease: "power2.out",
+        scrollTrigger: { trigger: el, start: "top 88%" },
+      });
+    });
+  }, { scope: sectionRef });
 
   return (
-    <section id="work" style={{
-      background: "#F9F9F7", padding: "140px 48px",
-      borderTop: "1px solid #ECEAE4", position: "relative",
-      overflow: "hidden", minHeight: "70vh",
-      display: "flex", alignItems: "center", justifyContent: "center",
-    }}>
+    <section ref={sectionRef} id="work" style={{ background: "#F9F9F7", borderTop: "1px solid #ECEAE4", position: "relative" }}>
 
-      {/* Faint "Work Experience" bg text */}
-      <div style={{
-        position: "absolute", top: "50%", left: "50%",
-        transform: "translate(-50%,-50%)",
-        fontFamily: ARRAY, fontSize: "clamp(3rem,11vw,10rem)",
-        letterSpacing: ".05em", textTransform: "uppercase",
-        color: "rgba(10,10,11,0.05)", whiteSpace: "nowrap",
-        userSelect: "none", pointerEvents: "none",
-      }}>
-        Work Experience
-      </div>
+      {/* ── Scroll stage: box loads, then opens ── */}
+      <div ref={stageRef} style={{ height: "320vh", position: "relative" }}>
+        <div style={{ position: "sticky", top: 0, height: "100vh", overflow: "hidden" }}>
 
-      <button onClick={open} data-cursor="Enter" style={{
-        all: "unset", cursor: "pointer", position: "relative", zIndex: 2,
-        fontFamily: ARRAY, fontSize: "clamp(2.4rem,7vw,5.5rem)",
-        letterSpacing: ".04em", textTransform: "uppercase", color: "#0A0A0B",
-      }}>
-        Moneyview
-      </button>
-
-      {/* Wave transition overlay */}
-      <div ref={waveOverlayRef} style={{
-        position: "fixed", inset: 0, zIndex: 920, background: "#111111",
-        pointerEvents: step === "transitioning" ? "auto" : "none",
-        display: step === "transitioning" ? "block" : "none",
-      }}>
-        <div style={{ position: "absolute", top: "38%", left: 0, width: "100%", height: "24%", zIndex: 1 }}>
-          <div ref={revealMaskRef} style={{ position: "absolute", inset: 0, clipPath: "inset(0 100% 0 0)" }}>
-            <svg width="100%" height="100%" viewBox="0 0 1200 200" preserveAspectRatio="none">
-              <defs>
-                <linearGradient id="wave-grad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="200">
-                  <stop offset="0%"   stopColor="#4ADE80" />
-                  <stop offset="30%"  stopColor="#4ADE80" />
-                  <stop offset="70%"  stopColor="#FFFFFF" />
-                  <stop offset="100%" stopColor="#FFFFFF" />
-                </linearGradient>
-              </defs>
-              <path
-                d="M0,100 C100,40 200,160 320,100 C420,50 480,150 560,100 C620,65 660,135 720,100 C820,45 900,155 1000,100 C1080,60 1140,120 1200,100"
-                fill="none" stroke="url(#wave-grad)" strokeWidth="10" strokeLinecap="round"
-              />
-            </svg>
-          </div>
-        </div>
-        <div ref={logoRef} style={{
-          position: "absolute", top: "50%", left: "50%", transform: "translate(-50%,-50%)",
-          width: 92, height: 92, borderRadius: "50%", background: "#ffffff",
-          display: "flex", alignItems: "center", justifyContent: "center", zIndex: 3,
-        }}>
-          {MV_LOGO
-            ? <img src={MV_LOGO} alt="" style={{ width: 54, height: 54, objectFit: "contain" }} />
-            : <span style={{ fontFamily: MONO, fontSize: ".62rem", color: "#4ADE80" }}>MV</span>
-          }
-        </div>
-      </div>
-
-      {/* ══════════════════════════════════════════════════════
-          CATEGORIES SCREEN
-      ══════════════════════════════════════════════════════ */}
-      {step === "categories" && (
-        <div ref={categoriesScrollRef} data-lenis-prevent style={{
-          position: "fixed", inset: 0, zIndex: 910,
-          background: "#0F3D2A", overflowY: "auto",
-        }}>
-          <button onClick={close} data-cursor="Close" style={{
-            position: "fixed", top: 36, right: 48,
-            background: "none", border: "none", cursor: "pointer",
-            fontFamily: ARRAY, fontSize: "1.3rem", color: "#F9F9F7", zIndex: 3,
+          <div aria-hidden="true" style={{
+            position: "absolute", top: "13%", left: "50%", transform: "translate(-50%,-50%)",
+            fontFamily: ARRAY, fontSize: "clamp(2rem,8vw,7rem)", letterSpacing: ".05em",
+            textTransform: "uppercase", color: "rgba(10,10,11,0.07)", whiteSpace: "nowrap",
           }}>
-            Close x
-          </button>
-
-          {/* MONEYVIEW backdrop — fixed to viewport center, always centered */}
-          <div style={{
-            position: "fixed", top: "50%", left: "50%",
-            transform: "translate(-50%, -50%)",
-            fontFamily: ARRAY, fontSize: "clamp(4rem,16vw,13rem)",
-            letterSpacing: ".05em", textTransform: "uppercase",
-            color: "rgba(255,255,255,0.06)", whiteSpace: "nowrap",
-            pointerEvents: "none", userSelect: "none", zIndex: 1,
-          }}>
-            Moneyview
+            Work Experience
           </div>
 
-          <div style={{
-            minHeight: "100%", display: "flex", flexDirection: "column",
-            alignItems: "center", padding: "120px 8vw 100px",
-            position: "relative", zIndex: 2,
-          }}>
-            {/* Origin story */}
-            <div style={{ maxWidth: 640, width: "100%", marginBottom: 56 }}>
-              <div style={{
-                fontFamily: ARRAY, fontSize: "clamp(1.6rem,3.5vw,2.4rem)",
-                letterSpacing: ".03em", textTransform: "uppercase",
-                color: "#F9F9F7", marginBottom: 20, fontWeight: 700,
-              }}>
-                {ORIGIN_STORY.heading}
+          <div ref={boxRef} style={{ position: "absolute", inset: 0, background: "#111111" }}>
+            {/* Wave and loading count, sized to sit inside the closed box */}
+            <div ref={waveRef} aria-hidden="true" style={{ position: "absolute", inset: 0 }}>
+              <div ref={maskRef} style={{ position: "absolute", top: "39%", height: "22%", left: "50%", marginLeft: "calc(min(86vw, 660px) / -2)", width: "min(86vw, 660px)" }}>
+                <svg width="100%" height="100%" viewBox="0 0 1200 200" preserveAspectRatio="none">
+                  <defs>
+                    <linearGradient id="wave-grad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="200">
+                      <stop offset="30%" stopColor="#4ADE80" />
+                      <stop offset="70%" stopColor="#FFFFFF" />
+                    </linearGradient>
+                  </defs>
+                  <path
+                    d="M0,100 C100,40 200,160 320,100 C420,50 480,150 560,100 C620,65 660,135 720,100 C820,45 900,155 1000,100 C1080,60 1140,120 1200,100"
+                    fill="none" stroke="url(#wave-grad)" strokeWidth="5" strokeLinecap="round" vectorEffect="non-scaling-stroke"
+                  />
+                </svg>
               </div>
-              <div style={{
-                fontFamily: NIPPO, fontWeight: 300, fontSize: "1rem",
-                color: "#c8d8cc", lineHeight: 1.9,
+              <div ref={pctRef} style={{
+                position: "absolute", top: "63.5%", left: 0, right: 0, textAlign: "center",
+                fontFamily: MONO, fontSize: ".6rem", letterSpacing: ".2em", textTransform: "uppercase", color: "rgba(255,255,255,0.6)",
               }}>
-                {ORIGIN_STORY.body}
+                Loading 0%
               </div>
             </div>
 
-            {/* ── 2 centred clickable boxes ── */}
-            <div
-              ref={catRef}
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(2, minmax(0, 360px))",
-                gap: 20,
-                width: "100%",
-                justifyContent: "center",
-              }}
-            >
-              {[
-                {
-                  key: "ai",
-                  label: "Applied AI & Voice Agents",
-                  desc: "PRIMA · AI Voice Agents · Transcript Intelligence · Cohort Splitter",
-                  tags: AI_TAGS,
-                },
-                {
-                  key: "analytics",
-                  label: "Analytics",
-                  desc: "4 dashboards across Consumer Insights, Support, and Lending",
-                  tags: ANALYTICS_TAGS,
-                },
-              ].map(cat => (
-                <div
-                  key={cat.key}
-                  onClick={() => select(cat.key)}
-                  data-cursor="Open"
-                  style={{ ...glassBox, cursor: "pointer", flex: "unset" }}
-                  onMouseEnter={hoverOn}
-                  onMouseLeave={hoverOff}
-                >
-                  {/* Label */}
-                  <div style={{
-                    fontFamily: ARRAY, fontSize: "1.55rem", letterSpacing: ".03em",
-                    textTransform: "uppercase", color: "#F9F9F7",
-                    fontWeight: 700, marginBottom: 10, lineHeight: 1.2,
-                  }}>
-                    {cat.label}
-                  </div>
+            <div ref={logoRef} style={{
+              position: "absolute", top: "50%", left: "50%",
+              width: 92, height: 92, borderRadius: "50%", background: "#ffffff",
+              display: "flex", alignItems: "center", justifyContent: "center",
+            }}>
+              <img src={mvLogo} alt="Moneyview logo" style={{ width: 54, height: 54, objectFit: "contain" }} />
+            </div>
 
-                  {/* Short description */}
-                  <div style={{
-                    fontFamily: NIPPO, fontWeight: 300, fontSize: ".88rem",
-                    color: "#a8c0b0", lineHeight: 1.6, marginBottom: 22,
-                  }}>
-                    {cat.desc}
-                  </div>
+            <div ref={titleRef} style={{ position: "absolute", top: "50%", left: 0, right: 0, marginTop: -44, textAlign: "center", padding: "0 20px" }}>
+              <h2 style={{ fontFamily: ARRAY, fontWeight: 600, fontSize: "clamp(2.2rem,8vw,6rem)", letterSpacing: ".04em", textTransform: "uppercase", color: "#F9F9F7", lineHeight: 1.05 }}>
+                Moneyview
+              </h2>
+              <div style={{ fontFamily: NIPPO, fontWeight: 300, fontSize: "1.05rem", color: "#c8d8cc", marginTop: 14 }}>{ROLE}</div>
+              <div style={{ fontFamily: MONO, fontSize: ".66rem", letterSpacing: ".14em", textTransform: "uppercase", color: "#a8c0b0", marginTop: 10 }}>{PERIOD}</div>
+            </div>
+          </div>
+        </div>
+      </div>
 
-                  {/* Divider */}
-                  <div style={{ height: 1, background: "rgba(255,255,255,0.12)", marginBottom: 18 }} />
+      {/* ── Everything built there, continuing inside the opened box ── */}
+      <div style={{ background: GREEN, padding: "40px clamp(16px,5vw,48px) 120px", marginTop: -1 }}>
+        <div style={{ maxWidth: 980, margin: "0 auto" }}>
 
-                  {/* Tags */}
-                  <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                    {cat.tags.map(t => (
-                      <span key={t} style={{
-                        fontFamily: MONO, fontSize: ".58rem", letterSpacing: ".08em",
-                        textTransform: "uppercase", color: "#F9F9F7", fontWeight: 700,
-                        border: "1px solid rgba(255,255,255,0.22)", padding: "5px 12px", borderRadius: 6,
-                      }}>{t}</span>
-                    ))}
-                  </div>
+          <div className="work-in" style={{ maxWidth: 680, margin: "0 auto" }}>
+            <h3 style={{ fontFamily: ARRAY, fontWeight: 600, fontSize: "clamp(1.4rem,3vw,2rem)", letterSpacing: ".03em", textTransform: "uppercase", color: "#F9F9F7", marginBottom: 18 }}>
+              {ORIGIN_STORY.heading}
+            </h3>
+            <p style={{ fontFamily: NIPPO, fontWeight: 300, fontSize: "1.02rem", color: "#c8d8cc", lineHeight: 1.85 }}>{ORIGIN_STORY.body}</p>
+          </div>
 
-                  {/* Click hint */}
-                  <div style={{
-                    marginTop: 24, fontFamily: MONO, fontSize: ".6rem",
-                    letterSpacing: ".14em", textTransform: "uppercase",
-                    color: "rgba(255,255,255,0.35)",
-                  }}>
-                    View work →
-                  </div>
+          {/* Prima */}
+          <Chapter title="Prima" note="The AI research platform I built for the Consumer Insights team." />
+          <Card>
+            <div style={{ ...autoGrid(220), gap: 32, paddingBottom: 36, marginBottom: 36, borderBottom: "1px solid #E2DFD7" }}>
+              {PRIMA_ENTRY.impact.map(i => (
+                <div key={i.n}>
+                  <div style={{ fontFamily: ARRAY, fontWeight: 600, fontSize: "clamp(2.4rem,5vw,3.4rem)", color: "#9333EA", lineHeight: 1, marginBottom: 12 }}>{i.n}</div>
+                  <p style={{ ...bodyText, fontSize: ".95rem", lineHeight: 1.65 }}>{i.t}</p>
                 </div>
               ))}
             </div>
+            <div style={{ ...autoGrid(320), gap: 36 }}>
+              <div><SectionLabel text="Problem" /><p style={bodyText}>{PRIMA_ENTRY.problem}</p></div>
+              <div><SectionLabel text="Solution" /><p style={bodyText}>{PRIMA_ENTRY.solution}</p></div>
+            </div>
+            <div style={{ margin: "40px 0 32px" }}>
+              <SectionLabel text="Architecture" />
+              <div style={{ border: "1px solid #E2DFD7", borderRadius: 8, padding: "24px 16px", overflowX: "auto" }}>
+                <div style={{ minWidth: 640 }}><PrimaDiagram /></div>
+              </div>
+            </div>
+            <SectionLabel text="Technique" />
+            <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+              {PRIMA_ENTRY.techniques.map(t => (
+                <span key={t} style={{ fontFamily: MONO, fontSize: ".6rem", letterSpacing: ".08em", textTransform: "uppercase", color: "#555", border: "1px solid #DDD9CF", padding: "5px 11px", borderRadius: 5 }}>{t}</span>
+              ))}
+            </div>
+          </Card>
+
+          {/* Voice agents and automation */}
+          <Chapter title="AI Agents" note="Voice agents, transcript analysis and research automation." />
+          <div style={{ display: "grid", gap: 24 }}>
+            {VOICE_AGENT_ENTRIES.map(e => <EntryCard key={e.name} e={e} />)}
           </div>
-        </div>
-      )}
 
-      {/* ══════════════════════════════════════════════════════
-          DETAIL PANEL
-      ══════════════════════════════════════════════════════ */}
-      {step === "detail" && (
-        <div data-lenis-prevent style={{
-          position: "fixed", inset: 0, zIndex: 915,
-          background: "#F9F9F7", overflowY: "auto", padding: "80px 10vw",
-        }}>
-          <button onClick={back} data-cursor="Back" style={{
-            position: "absolute", top: 36, left: 48,
-            background: "none", border: "none", cursor: "pointer",
-            fontFamily: MONO, fontSize: ".65rem", letterSpacing: ".2em",
-            textTransform: "uppercase", color: "#888", fontWeight: 600,
-          }}>
-            ← Back
-          </button>
-          <button onClick={close} data-cursor="Close" style={{
-            position: "absolute", top: 36, right: 48,
-            background: "none", border: "none", cursor: "pointer",
-            fontFamily: ARRAY, fontSize: "1.3rem", color: "#0A0A0B",
-          }}>
-            Close x
-          </button>
-
-          <div ref={detailRef} style={{ maxWidth: 760, margin: "0 auto" }}>
-
-            {category === "ai" ? (
-              /* ── Applied AI & Voice Agents ── */
-              <>
-                <div style={{
-                  fontFamily: ARRAY, fontSize: "clamp(1.8rem,4vw,3rem)",
-                  letterSpacing: ".03em", textTransform: "uppercase",
-                  color: "#0A0A0B", fontWeight: 700,
-                  paddingBottom: 28, marginBottom: 52, borderBottom: "1px solid #ECEAE4",
-                }}>
-                  Applied AI & Voice Agents
-                </div>
-
-                {/* ── H2: PRIMA ── */}
-                <div style={{ marginBottom: 64, paddingBottom: 64, borderBottom: "1px solid #ECEAE4" }}>
-                  <H2Block text="PRIMA" />
-
-                  {/* 1. Problem */}
-                  <div style={{ marginBottom: 24 }}>
-                    <SectionLabel text="Problem" />
-                    <div style={{ fontFamily: NIPPO, fontWeight: 300, fontSize: "1rem", color: "#444", lineHeight: 1.75 }}>
-                      {PRIMA_ENTRY.problem}
-                    </div>
-                  </div>
-
-                  {/* 2. Solution — Strategy & Planning */}
-                  <div style={{ marginBottom: 24 }}>
-                    <SectionLabel text="Solution — Strategy & Planning" />
-                    <div style={{ fontFamily: NIPPO, fontWeight: 300, fontSize: "1rem", color: "#444", lineHeight: 1.75 }}>
-                      {PRIMA_ENTRY.solution}
-                    </div>
-                  </div>
-
-                  {/* 3. Architecture */}
-                  <div style={{ margin: "32px 0" }}>
-                    <SectionLabel text="Architecture" />
-                    <div style={{ border: "1px solid #ECEAE4", borderRadius: 8, padding: "24px 16px", overflowX: "auto" }}>
-                      <PrimaDiagram />
-                    </div>
-                  </div>
-
-                  {/* Techniques — compact tags */}
-                  <div style={{ marginBottom: 32 }}>
-                    <SectionLabel text="Technique" />
-                    <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                      {PRIMA_ENTRY.techniques.map(t => (
-                        <span key={t} style={{
-                          fontFamily: MONO, fontSize: ".6rem", letterSpacing: ".08em",
-                          textTransform: "uppercase", color: "#555",
-                          border: "1px solid #ECEAE4", padding: "5px 11px", borderRadius: 5,
-                        }}>{t}</span>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* 4. Impact — overall, at the end */}
-                  <div>
-                    <SectionLabel text="Impact" />
-                    {PRIMA_ENTRY.impact.map((line, idx) => (
-                      <div key={idx} style={{ display: "flex", gap: 12, marginBottom: 12 }}>
-                        <span style={{ color: "#9333EA", flexShrink: 0, fontWeight: 700 }}>—</span>
-                        <span style={{ fontFamily: NIPPO, fontWeight: 300, fontSize: "1rem", color: "#444", lineHeight: 1.7 }}>{line}</span>
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* No "Why I did this" for PRIMA */}
-                </div>
-
-                {/* ── H2: Voice Agents ── */}
-                <div>
-                  <H2Block text="Voice Agents" />
-                  {VOICE_AGENT_ENTRIES.map((e, i) => (
-                    <EntryBlock key={e.name} e={e} last={i === VOICE_AGENT_ENTRIES.length - 1} />
-                  ))}
-                </div>
-              </>
-
-            ) : (
-              /* ── Analytics ── */
-              <>
-                <div style={{
-                  fontFamily: ARRAY, fontSize: "clamp(1.8rem,4vw,3rem)",
-                  letterSpacing: ".03em", textTransform: "uppercase",
-                  color: "#0A0A0B", fontWeight: 700,
-                  paddingBottom: 28, marginBottom: 52, borderBottom: "1px solid #ECEAE4",
-                }}>
-                  Analytics
-                </div>
-
-                <div style={{ marginBottom: 52 }}>
-                  <H2Block text="Dashboards" />
-                  {ANALYTICS_ENTRIES.map((e, i) => (
-                    <EntryBlock key={e.name} e={e} last={i === ANALYTICS_ENTRIES.length - 1} />
-                  ))}
-                </div>
-
-                <div style={{
-                  borderTop: "1px solid #ECEAE4", paddingTop: 36,
-                  fontFamily: NIPPO, fontWeight: 300,
-                  fontSize: "1rem", color: "#777", lineHeight: 1.75,
-                }}>
-                  {RESEARCH_LINE}
-                </div>
-              </>
-            )}
-
+          {/* Dashboards */}
+          <Chapter title="Analytics" note="Four dashboards across Consumer Insights, Support and Lending." />
+          <div style={{ ...autoGrid(380), gap: 24 }}>
+            {ANALYTICS_ENTRIES.map(e => <EntryCard key={e.name} e={e} />)}
           </div>
+
+          <p className="work-in" style={{ maxWidth: 680, margin: "64px auto 0", fontFamily: NIPPO, fontWeight: 300, fontSize: "1.02rem", color: "#c8d8cc", lineHeight: 1.85 }}>
+            {RESEARCH_LINE}
+          </p>
         </div>
-      )}
+      </div>
     </section>
   );
 }

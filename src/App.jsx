@@ -4,30 +4,16 @@ import { useState, useEffect, useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useLenis, useGsapReveal } from "./components/LenisProvider";
 import OrbMenu   from "./components/OrbMenu";
+import Journey, { Skills } from "./components/Journey";
 import Work      from "./components/Work";
 import Writing   from "./components/Writing";
 import Projects  from "./components/Projects";
 import Frames     from "./components/Frames";
 import LocationBox       from "./components/LocationBox";
 import Footer    from "./components/Footer";
-
-/* ── Journey arc cards ── */
-const ARC_CARDS = [
-  { n:"01", period:"2021–22", era:"Streamer",
-    desc:"Built live production systems from scratch. Layouts, overlays, OBS automation. First time I cared about how something felt, not just whether it ran.",
-    tags:["Design","Live Systems","Social Media"] },
-  { n:"02", period:"2022–25", era:"Data Science",
-    desc:"Self-taught the full DS stack. Learned to ask the right question before opening a notebook. Data without context is just noise.",
-    tags:["Analytics","Python","Machine Learning","SQL"] },
-  { n:"03", period:"2025–26", era:"Applied AI",
-    desc:"Interned at Moneyview under Consumer Insights. Built PRIMA end-to-end. First time I fully owned a product from 0 to 1.",
-    tags:["LLM Engineering","Voice Agents","Product Analytics"] },
-  { n:"04", period:"Now", era:"AI Engineering",
-    desc:"AI is the medium. Building systems that solve real problems at scale. Moving with precision.",
-    tags:["AI Engineering","Systems","Scale"] },
-];
 
 const SQUARES = [
   { left:"16%", top:"33%", size:18, depth:1.2, fAmt:7,  fSpd:1.0, phase:0.0 },
@@ -83,15 +69,15 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:2;opa
 /* ── Cursor pill ── */
 .cpill{position:fixed;top:0;left:0;pointer-events:none;z-index:9998;background:#0A0A0B;color:#F9F9F7;padding:5px 13px;border-radius:100px;font-family:'Space Mono',monospace;font-size:.5rem;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;opacity:0;transition:opacity .15s;}
 
-/* ── Story popup ── */
-.story-pop{position:fixed;inset:0;background:rgba(6,6,10,0.6);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);z-index:880;display:flex;align-items:center;justify-content:center;transition:opacity .35s,visibility .35s;padding:5vh 5vw;overflow:hidden;}
-.story-pop.closed{opacity:0;visibility:hidden;pointer-events:none;}
-.story-pop.open{opacity:1;visibility:visible;}
-
 /* ── Hero ── */
 .hero{height:100vh;position:relative;background:#F9F9F7;overflow:hidden;}
-.sb{font-family:'Space Mono',monospace;font-size:.58rem;letter-spacing:.2em;text-transform:uppercase;padding:9px 20px;background:#F9F9F7;color:#0A0A0B;border:1px solid rgba(10,10,11,0.6);cursor:pointer;transition:all .22s ease;}
-.sb:hover,.sb.on{background:#0A0A0B;color:#F9F9F7;}
+@keyframes cue{0%{transform:scaleY(0);transform-origin:top;}50%{transform:scaleY(1);transform-origin:top;}51%{transform-origin:bottom;}100%{transform:scaleY(0);transform-origin:bottom;}}
+.cue{width:1px;height:44px;background:#0A0A0B;animation:cue 2.2s ease-in-out infinite;}
+@media(prefers-reduced-motion:reduce){.cue{animation:none;}}
+
+/* ── Frames grid + orb size ── */
+.frames-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;max-width:1400px;margin:0 auto;}
+.orb-canvas{width:175px;height:175px;}
 
 /* ── Glassmorphic floating squares ── */
 .gsq{position:absolute;background:rgba(255,255,255,0.72);border:1px solid rgba(10,10,11,0.10);backdrop-filter:blur(16px) saturate(130%);-webkit-backdrop-filter:blur(16px) saturate(130%);box-shadow:0 8px 32px rgba(0,0,0,0.08),0 2px 8px rgba(0,0,0,0.04),inset 0 1px 0 rgba(255,255,255,1),inset 0 -1px 0 rgba(0,0,0,0.03);will-change:transform;}
@@ -100,23 +86,20 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:2;opa
 
 /* ═══════════════════ MOBILE RESPONSIVE ═══════════════════ */
 @media(max-width:900px){
-  /* Frames: 4 → 2 columns */
-  section#frames [style*="gridTemplateColumns"]{grid-template-columns:repeat(2,1fr)!important;}
   /* Projects card full-width */
   section#projects [style*="maxWidth:420"]{max-width:100%!important;}
 }
 @media(max-width:640px){
   /* OrbMenu — move closer to edge on mobile */
-  [style*="bottom: 80"][style*="right: 28"]{bottom:16px!important;right:12px!important;}
+  .orb-wrap{bottom:12px!important;right:10px!important;}
+  .orb-canvas{width:68px;height:68px;}
   /* Section padding */
-  section#work,section#projects,section#frames,section#influences,section#writing{
+  section#journey,section#skills,section#projects,section#frames,section#writing{
     padding-left:20px!important;padding-right:20px!important;
     padding-top:72px!important;padding-bottom:60px!important;
   }
   /* Frames: 2 → 1 column */
-  section#frames [style*="gridTemplateColumns"]{grid-template-columns:1fr!important;}
-  /* Journey popup card */
-  .story-pop{padding:12px!important;}
+  .frames-grid{grid-template-columns:1fr;}
   /* Hide location box on mobile (too small to interact with) */
   .loc-wrap{display:none!important;}
 }
@@ -238,274 +221,6 @@ function ParticleSathvik() {
   return <canvas ref={cRef} style={{ display:"block", width:"88vw", height:"clamp(100px,16vh,180px)", position:"relative", zIndex:2 }} />;
 }
 
-/* ── Work experience data ── */
-const WORK_ITEMS = [
-  { company: "Moneyview", role: "Applied AI Intern · Consumer Insights", period: "Sep 2025 — Jun 2026" },
-];
-
-/* ── Skills data ── */
-const SKILLS_GROUPS = [
-  {
-    group: "LLMs & Providers",
-    items: ["Gemini", "Claude", "OpenAI", "Ollama"]
-  },
-  {
-    group: "AI Engineering",
-    items: [
-      "Prompt Engineering",
-      "Few-Shot Prompting",
-      "Structured Outputs (JSON Schema)",
-      "Model Routing",
-      "Multi-Provider LLM Inference",
-      "Asynchronous Batch Processing"
-    ]
-  },
-  {
-    group: "Data Science",
-    items: [
-      "Python",
-      "SQL",
-      "Pandas",
-      "NumPy",
-      "Scikit-learn",
-      "EDA",
-      "Machine-Learning",
-      "Statistics"
-    ]
-  },
-  {
-    group: "Analytics & BI",
-    items: ["BigQuery", "Metabase", "Streamlit"]
-  },
-  {
-    group: "Frontend",
-    items: ["React", "Next.js", "Tailwind CSS", "Vite"]
-  },
-  {
-    group: "Backend & Infra",
-    items: ["Next.js API Routes", "Node.js", "PostgreSQL", "REST APIs"]
-  },
-  {
-    group: "Tools",
-    items: ["Git", "GitHub", "Confluence", "Notion"]
-  }
-];
-
-/* ── Journey popup — 3 tabs, glassmorphic card ── */
-function StoryPopup({ isOpen, onClose }) {
-  const [tab, setTab] = useState("journey");   /* work | journey | skills */
-
-  /* Reset to Journey each open */
-  useEffect(() => { if (isOpen) setTab("journey"); }, [isOpen]);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const onKey = e => { if (e.key === "Escape") onClose(); };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [isOpen, onClose]);
-
-  return (
-    <div
-      className={`story-pop ${isOpen ? "open" : "closed"}`}
-      onClick={e => { if (e.target === e.currentTarget) onClose(); }}
-    >
-      {/* ── The card itself — glassmorphic dark panel ── */}
-      <div
-        onClick={e => e.stopPropagation()}
-        style={{
-          maxWidth: "min(720px, 95vw)", width: "100%",
-          maxHeight: "88vh",
-          background: "rgba(10,10,15,0.86)",
-          backdropFilter: "blur(28px) saturate(140%)",
-          WebkitBackdropFilter: "blur(28px) saturate(140%)",
-          borderRadius: 22,
-          border: "1px solid rgba(255,255,255,0.12)",
-          boxShadow: "0 32px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.04) inset",
-          padding: "28px 32px",
-          overflowY: "auto",
-          position: "relative",
-        }}
-      >
-        {/* Close button */}
-        <button
-          onClick={onClose}
-          aria-label="Close"
-          style={{
-            position: "absolute", top: 20, right: 22,
-            background: "rgba(255,255,255,0.06)",
-            border: "1px solid rgba(255,255,255,0.14)",
-            borderRadius: 100, width: 34, height: 34,
-            cursor: "pointer",
-            color: "rgba(255,255,255,0.8)",
-            fontFamily: "'Array',monospace", fontSize: "1rem",
-            display: "flex", alignItems: "center", justifyContent: "center",
-            lineHeight: 1,
-          }}
-        >
-          ✕
-        </button>
-
-        {/* ── Tabs row ── */}
-        <div style={{ display: "flex", gap: 8, marginBottom: 28, marginTop: 4 }}>
-          {[
-            { key: "work",    label: "Work Experience" },
-            { key: "journey", label: "Journey" },
-            { key: "skills",  label: "Skills" },
-          ].map(t => {
-            const active = tab === t.key;
-            return (
-              <button
-                key={t.key}
-                onClick={() => setTab(t.key)}
-                style={{
-                  fontFamily: "'Space Mono',monospace", fontSize: ".62rem",
-                  letterSpacing: ".18em", textTransform: "uppercase",
-                  color: active ? "#F9F9F7" : "rgba(255,255,255,0.55)",
-                  fontWeight: 700,
-                  background: active ? "rgba(147,51,234,0.85)" : "rgba(255,255,255,0.06)",
-                  border: `1px solid ${active ? "rgba(147,51,234,0.95)" : "rgba(255,255,255,0.12)"}`,
-                  borderRadius: 100,
-                  padding: "8px 16px",
-                  cursor: "pointer",
-                  transition: "all .18s",
-                }}
-                onMouseEnter={e => { if (!active) e.currentTarget.style.background = "rgba(255,255,255,0.12)"; }}
-                onMouseLeave={e => { if (!active) e.currentTarget.style.background = "rgba(255,255,255,0.06)"; }}
-              >
-                {t.label}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* ── Tab content ── */}
-        <div style={{ minHeight: 300 }}>
-
-          {tab === "work" && (
-            <div>
-              {WORK_ITEMS.map((w, i) => (
-                <div key={i} style={{
-                  padding: "18px 0",
-                  borderBottom: i < WORK_ITEMS.length - 1 ? "1px dashed rgba(255,255,255,0.12)" : "none",
-                  display: "flex", justifyContent: "space-between", gap: 20, flexWrap: "wrap",
-                }}>
-                  <div>
-                    <div style={{
-                      fontFamily: "'Array',monospace", fontSize: "1.15rem",
-                      letterSpacing: ".03em", color: "#F9F9F7", fontWeight: 700, marginBottom: 4,
-                    }}>
-                      {w.company}
-                    </div>
-                    <div style={{
-                      fontFamily: "'Nippo',sans-serif", fontWeight: 300, fontSize: ".9rem",
-                      color: "rgba(255,255,255,0.55)",
-                    }}>
-                      {w.role}
-                    </div>
-                  </div>
-                  <div style={{
-                    fontFamily: "'Space Mono',monospace", fontSize: ".62rem",
-                    letterSpacing: ".14em", textTransform: "uppercase",
-                    color: "rgba(255,255,255,0.5)", fontWeight: 700, whiteSpace: "nowrap",
-                  }}>
-                    {w.period}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {tab === "journey" && (
-            <div style={{ position: "relative" }}>
-              <div style={{ position: "absolute", left: 3, top: 8, bottom: 12, width: 1, background: "rgba(255,255,255,0.14)" }} />
-              {ARC_CARDS.map((c, i) => (
-                <div key={i} style={{
-                  display: "flex", gap: 24, paddingBottom: 24, marginBottom: 24, position: "relative",
-                  borderBottom: i < ARC_CARDS.length - 1 ? "1px dashed rgba(255,255,255,0.10)" : "none",
-                }}>
-                  <div style={{
-                    width: 8, height: 8, borderRadius: "50%",
-                    background: i === ARC_CARDS.length - 1 ? "#9333EA" : "rgba(255,255,255,0.6)",
-                    border: "1px solid rgba(255,255,255,0.7)",
-                    flexShrink: 0, marginTop: 8, position: "relative", zIndex: 1,
-                    boxShadow: i === ARC_CARDS.length - 1 ? "0 0 8px #9333EA" : "none",
-                  }} />
-                  <div style={{ flex: 1 }}>
-                    <div style={{
-                      fontFamily: "'Space Mono',monospace", fontSize: ".5rem",
-                      color: "rgba(255,255,255,0.45)", letterSpacing: ".14em", marginBottom: 6,
-                    }}>
-                      {c.period} · {c.n}
-                    </div>
-                    <div style={{
-                      fontFamily: "'Array',monospace", fontSize: "clamp(1.2rem,2.4vw,1.8rem)",
-                      color: "#F9F9F7", letterSpacing: ".04em", textTransform: "uppercase",
-                      lineHeight: 1.05, marginBottom: 10,
-                    }}>
-                      {c.era}
-                    </div>
-                    <div style={{
-                      fontFamily: "'Nippo',sans-serif", fontWeight: 300, fontSize: ".9rem",
-                      color: "rgba(255,255,255,0.65)", lineHeight: 1.7, marginBottom: 10,
-                    }}>
-                      {c.desc}
-                    </div>
-                    <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                      {c.tags.map(t => (
-                        <span key={t} style={{
-                          fontFamily: "'Space Mono',monospace", fontSize: ".46rem",
-                          letterSpacing: ".1em", textTransform: "uppercase",
-                          color: "rgba(255,255,255,0.75)",
-                          border: "1px solid rgba(255,255,255,0.2)", padding: "2px 8px",
-                        }}>
-                          {t}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {tab === "skills" && (
-            <div style={{ display: "grid", gap: 28 }}>
-              {SKILLS_GROUPS.map(g => (
-                <div key={g.group}>
-                  <div style={{
-                    fontFamily: "'Space Mono',monospace", fontSize: ".72rem",
-                    letterSpacing: ".24em", textTransform: "uppercase",
-                    color: "rgba(255,255,255,0.7)", marginBottom: 14, fontWeight: 700,
-                  }}>
-                    {g.group}
-                  </div>
-                  <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-                    {g.items.map(it => (
-                      <span key={it} style={{
-                        fontFamily: "'Space Mono',monospace", fontSize: ".68rem",
-                        letterSpacing: ".1em", textTransform: "uppercase",
-                        color: "#F9F9F7", fontWeight: 700,
-                        background: "rgba(255,255,255,0.08)",
-                        border: "1px solid rgba(255,255,255,0.18)",
-                        borderRadius: 8, padding: "9px 14px",
-                        whiteSpace: "nowrap",
-                      }}>
-                        {it}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-
-        </div>
-      </div>
-    </div>
-  );
-}
-
 /* ── Loader with snow ── */
 function Loader({ phase }) {
   const a = phase === "active" || phase === "fadeout";
@@ -536,7 +251,7 @@ function Loader({ phase }) {
 }
 
 /* ── Hero ── */
-function Hero({ onStory, storyOpen }) {
+function Hero() {
   const time = useIST(); const views = useViews();
   return (
     <section className="hero" id="hero">
@@ -549,9 +264,6 @@ function Hero({ onStory, storyOpen }) {
         </div>
         <div className="hero-bar-right" style={{ display:"flex", flexDirection:"column", alignItems:"flex-end", gap:12 }}>
           <div style={{ fontFamily:"'Space Mono',monospace", fontSize:".54rem", letterSpacing:".14em", color:"#555", textAlign:"right", lineHeight:1.7 }}>LOCAL TIME<br />{time} IST</div>
-          <button className={`sb${storyOpen ? " on" : ""}`} onClick={onStory} data-cursor="Story">
-            Journey
-          </button>
         </div>
       </div>
       <div style={{ position:"absolute", top:"50%", left:"50%", transform:"translate(-50%,-50%)", display:"flex", flexDirection:"column", alignItems:"center", zIndex:3 }}>
@@ -559,6 +271,12 @@ function Hero({ onStory, storyOpen }) {
         <div style={{ fontFamily:"'Nippo',sans-serif", fontWeight:300, fontSize:"clamp(.85rem,1.3vw,.95rem)", color:"#777", textAlign:"center", maxWidth:500, lineHeight:1.8, marginTop:22, padding:"0 16px" }}>
           Hey, I am Sathvik. I love building systems that simplify complex problems. Most recently, I built an end-to-end AI product for the Consumer Insights team, along with analytics and AI voice-agent workflows.
         </div>
+      </div>
+
+      {/* Scroll cue */}
+      <div style={{ position:"absolute", bottom:32, left:"50%", transform:"translateX(-50%)", display:"flex", flexDirection:"column", alignItems:"center", gap:12, zIndex:3 }}>
+        <span style={{ fontFamily:"'Space Mono',monospace", fontSize:".56rem", letterSpacing:".2em", textTransform:"uppercase", color:"#555" }}>Scroll</span>
+        <span className="cue" aria-hidden="true" />
       </div>
 
       {/* India location box — bottom-left */}
@@ -573,9 +291,11 @@ function Hero({ onStory, storyOpen }) {
 export default function App() {
   const [phase, setPhase] = useState("init");
   const [show,  setShow]  = useState(false);
-  const [story, setStory] = useState(false);
   useLenis();
   useGsapReveal();
+
+  /* Fonts change section heights, so re-measure scroll positions once loaded */
+  useEffect(() => { document.fonts.ready.then(() => ScrollTrigger.refresh()); }, []);
 
   useEffect(() => {
     const t1 = setTimeout(() => setPhase("active"),  300);
@@ -590,12 +310,13 @@ export default function App() {
       <style>{CSS}</style>
       <CursorPill />
       {phase !== "done" && <Loader phase={phase} />}
-      <StoryPopup isOpen={story} onClose={() => setStory(false)} />
       <div style={{ opacity:show ? 1 : 0, transition:"opacity .55s ease" }}>
         <OrbMenu />
-        <Hero onStory={() => setStory(s => !s)} storyOpen={story} />
+        <Hero />
+        <Journey />
         <Work />
         <Projects />
+        <Skills />
         <Writing />
         <Frames />
         <Footer />
