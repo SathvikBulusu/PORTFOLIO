@@ -30,10 +30,13 @@ The app is a single-page portfolio with a scroll-based layout. All sections are 
 | `App.jsx` | Root — loader, hero, global CSS, page assembly |
 | `components/LenisProvider.jsx` | Singleton Lenis instance + GSAP ScrollTrigger bridge. Exports `useLenis()`, `useGsapReveal()`, `getLenis()` |
 | `components/OrbMenu.jsx` | Fixed bottom-right 3D nav orb (R3F Canvas + GSAP popup) |
-| `components/Work.jsx` | Moneyview section, scroll only: a sticky stage where a box loads and opens (GSAP scrub), then Prima, AI Agents and Analytics |
-| `components/Journey.jsx` | `Journey` (four eras) and `Skills` page sections |
-| `components/Projects.jsx` | Projects section — currently heading + "More coming soon", no project cards |
-| `components/Frames.jsx` | Photo gallery (`src/photos/`) with an optional like button, no lightbox |
+| `components/Work.jsx` | Moneyview section, scroll only: a sticky stage where a box loads and opens (GSAP scrub), then Prima, then `BuildsWheel` |
+| `components/BuildsWheel.jsx` | Curved wheel of names that turns on scroll; the name at the pointer has its story open beside it (AI Agents and Analytics) |
+| `components/ParticleStage.jsx` | Hero canvas: name made of dots, breaks apart on scroll, bio forms from particles |
+| `components/scroll.js` | `scrub()`, `ramp()` and `usePlain()` helpers for the scroll stages |
+| `components/Journey.jsx` | `Journey` (four eras as stacking cards) and `Skills` (3D cylinder of words) |
+| `components/Projects.jsx` | Projects section: Mirror, whose name and reflection lock together on scroll |
+| `components/Frames.jsx` | Photo gallery (`src/photos/`) with parallax and an optional like button, no lightbox |
 | `components/LocationBox.jsx` | Location box in the hero, bottom-left (hidden on mobile) |
 | `api/visitors.js`, `api/likes.js` | Vercel functions at the project root, using the Redis client in `api/_redis.js` (database variables are prefixed `august_stone_`; previews count under separate keys) |
 | `components/Writing.jsx` | Writing list by month; a post becomes a link once it has a real `href` |
@@ -44,11 +47,13 @@ The app is a single-page portfolio with a scroll-based layout. All sections are 
 
 **Scroll, not clicks:** content must never sit behind a click, popup or overlay. Reveal it on scroll. Only real links, the optional photo like and the touch menu respond to clicks.
 
+**Scroll stages:** a tall section with a `position:sticky` screen inside, driven by `scrub(trigger, draw)`. Every stage needs a plain version, used when `usePlain()` is true (reduced motion or a very short screen), and its words must exist as real text, not only on a canvas. Mark dark sections with `data-dark` so the orb label turns light.
+
 **GSAP reveal:** Elements with className `rv` (opacity:0 in CSS) are animated in on scroll via `useGsapReveal()` in `LenisProvider.jsx`. Dynamic/conditional content must NOT use `rv` (it would stay invisible when conditionally rendered after scroll position has passed).
 
 **Cursor pill:** `data-cursor="Label"` on any element shows a floating label pill following the mouse.
 
-**Fonts:** Three custom font families — `Array` (display/headings, from `/fonts/`), `Nippo` (body, from `/fonts/`), `Space Mono` (Google Fonts, labels/meta). CSS is injected as a template literal in `App.jsx`. Known issue: the Nippo `@font-face` rules point to `.woff2` files that don't exist; only `Nippo-Light.otf` is in `public/fonts/`.
+**Fonts:** Three custom font families — `Array` (display/headings, from `/fonts/`), `Nippo` (body, from `/fonts/`), `Space Mono` (Google Fonts, labels/meta). CSS is injected as a template literal in `App.jsx`. Nippo has one file, `Nippo-Light.otf`, used for all body text.
 
 **Visitor count:** `useViews()` in `App.jsx` calls `/api/visitors`. A browser counts once as a visitor and once per tab session as a visit. If the call fails, no number is shown; never add a made-up fallback. `npm run dev` does not serve `/api`, so the count is hidden locally. Likes in `Frames.jsx` use `/api/likes` with a localStorage fallback. Vercel Web Analytics loads from `index.html`.
 

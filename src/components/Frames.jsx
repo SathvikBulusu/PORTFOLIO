@@ -83,6 +83,13 @@ export default function Frames() {
         { opacity: 1, y: 0, duration: 0.55, stagger: 0.06, ease: "power2.out",
           scrollTrigger: { trigger: gridRef.current, start: "top 80%" } }
       );
+      /* Each photo drifts inside its frame while it crosses the screen */
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        gridRef.current.querySelectorAll(".ftile img").forEach(img => {
+          gsap.fromTo(img, { yPercent: -9, scale: 1.2 }, { yPercent: 9, scale: 1.2, ease: "none",
+            scrollTrigger: { trigger: img.parentNode, start: "top bottom", end: "bottom top", scrub: true } });
+        });
+      }
     }, sectionRef);
     return () => ctx.revert();
   }, []);

@@ -1,3 +1,7 @@
+import { useEffect, useRef } from "react";
+import gsap from "gsap";
+import { usePlain } from "./scroll";
+
 /* Every post is listed. A post becomes a link once it has a real href. */
 const WRITES = {
   "May '26": [
@@ -11,21 +15,42 @@ const WRITES = {
   ],
 };
 
-const row = { display:"block", fontFamily:"'Nippo',sans-serif", fontWeight:300, fontSize:"1.12rem", color:"#0A0A0B", textDecoration:"none", padding:"13px 0", lineHeight:1.4 };
-
 export default function Writing() {
+  const plain = usePlain();
+  const ref = useRef(null);
+
+  /* Titles slide right and darken as they cross the middle of the screen */
+  useEffect(() => {
+    if (plain) return;
+    const rows = [...ref.current.querySelectorAll(".post")];
+    let was = "";
+    const tick = () => {
+      const h = window.innerHeight, box = ref.current.getBoundingClientRect();
+      const key = `${Math.round(box.top)},${window.innerWidth}`;
+      if (key === was || box.bottom < 0 || box.top > h) return;
+      was = key;
+      const reach = window.innerWidth < 640 ? 22 : 110;
+      const ys = rows.map(r => r.getBoundingClientRect());
+      rows.forEach((r, i) => {
+        const d = (ys[i].top + ys[i].height / 2 - h * 0.5) / (h * 0.3), near = Math.exp(-d * d * 2.2);
+        r.style.transform = `translateX(${near * reach}px)`;
+        r.style.opacity = 0.45 + near * 0.55;
+      });
+    };
+    gsap.ticker.add(tick);
+    return () => { gsap.ticker.remove(tick); rows.forEach(r => { r.style.transform = r.style.opacity = ""; }); };
+  }, [plain]);
+
   return (
-    <section id="writing" style={{ background:"#F9F9F7", padding:"96px 48px", borderTop:"1px solid #ECEAE4" }}>
-      <h2 className="rv" style={{ fontFamily:"'Array',monospace", fontWeight:600, fontSize:"clamp(2rem,5vw,4rem)", letterSpacing:".04em", textTransform:"uppercase", color:"#0A0A0B", lineHeight:1.05, marginBottom:52 }}>
-        Writing.
-      </h2>
+    <section id="writing" ref={ref} className="sec">
+      <h2 className="rv sec-title">Writing.</h2>
       {Object.entries(WRITES).map(([month, posts]) => (
-        <div key={month} className="rv" style={{ display:"flex", flexWrap:"wrap", gap:"8px 48px", padding:"24px 0", borderTop:"1px solid #DDD9CF" }}>
-          <h3 style={{ width:120, paddingTop:18, fontFamily:"'Space Mono',monospace", fontWeight:700, fontSize:".66rem", letterSpacing:".14em", textTransform:"uppercase", color:"#555" }}>{month}</h3>
-          <div style={{ flex:"1 1 280px" }}>
+        <div key={month} className="month">
+          <h3>{month}</h3>
+          <div>
             {posts.map(p => p.href && p.href !== "#"
-              ? <a key={p.title} href={p.href} target="_blank" rel="noopener noreferrer" data-cursor="Read" style={row}>{p.title}</a>
-              : <div key={p.title} style={row}>{p.title}</div>
+              ? <a key={p.title} href={p.href} target="_blank" rel="noopener noreferrer" data-cursor="Read" className="post">{p.title}</a>
+              : <div key={p.title} className="post">{p.title}</div>
             )}
           </div>
         </div>

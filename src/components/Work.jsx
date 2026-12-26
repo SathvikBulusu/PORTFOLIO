@@ -1,7 +1,7 @@
 /* src/components/Work.jsx — Moneyview, told entirely through scroll.
    1. A box "loads" (the wave draws) as the visitor scrolls
    2. The box opens to fill the screen
-   3. Prima, the voice agents and the dashboards follow in the page
+   3. Prima follows in the page, then a wheel turns through the agents and dashboards
    Nothing here needs a click. */
 
 import { useRef } from "react";
@@ -9,6 +9,8 @@ import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import PrimaDiagram from "./PrimaDiagram";
+import BuildsWheel from "./BuildsWheel";
+import { usePlain } from "./scroll";
 import mvLogo from "../images/mv.jpg";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -38,19 +40,19 @@ const PRIMA_ENTRY = {
 
 const VOICE_AGENT_ENTRIES = [
   {
-    name: "AI Voice Agents",
+    name: "AI Voice Agents", short: "Voice Agents",
     problem: "The team needed a scalable way to collect qualitative feedback without manually calling every user.",
     solution: "Built and optimised voice bot workflows for Product Retention and Superhome Drop-off — prompt design, extraction logic, and Metabase dashboards, processing 45,000+ calls.",
     why: "Voice is a different failure mode than text. I wanted to see where LLMs break when input is spoken and messy, not typed and clean.",
   },
   {
-    name: "Transcript Intelligence",
+    name: "Transcript Intelligence", short: "Transcripts",
     problem: "The internal transcript tool split identical issues into duplicate buckets — \"network issue\" and \"network issues\" — from unstructured prompting.",
     solution: "Rebuilt the pipeline with few-shot examples and JSON schema outputs on Gemini 2.5 Pro, producing one consistent taxonomy that fed straight into the support dashboard.",
     why: "This was a tool other people relied on every day. I wanted to fix what was actually broken, not just ship something new next to it.",
   },
   {
-    name: "Cohort Splitter",
+    name: "Cohort Splitter", short: "Cohort Splitter",
     problem: "Every study started the same way — 25 minutes of manual cohort-building before any actual research could begin. Same segmentation logic, different data, rebuilt by hand each time.",
     solution: "Automated the full pipeline. Define the parameters once, run it, cohorts ready in 20 seconds. Removed a recurring pre-study blocker from every researcher's workflow.",
     why: "The bottleneck kept showing up across projects. A one-time build was the only answer that actually scaled.",
@@ -59,29 +61,34 @@ const VOICE_AGENT_ENTRIES = [
 
 const ANALYTICS_ENTRIES = [
   {
-    name: "Support Intelligence Dashboard",
+    name: "Support Intelligence Dashboard", short: "Support Trends",
     problem: "Leadership had no consolidated view of customer support trends across pre and post-disbursal issues.",
     solution: "Built a Streamlit dashboard combining LLM-categorised tickets with month-on-month trend analysis, directly informing a regional hiring decision by the Head of Customer Support.",
     why: "Analytics only matters if someone acts on it. I wanted to build something that changed a real decision, not a chart nobody opens.",
   },
   {
-    name: "Income Cohort Dashboard",
+    name: "Income Cohort Dashboard", short: "Income Cohorts",
     problem: "Senior researchers rebuilt income segmentation by hand for every new cohort study.",
     solution: "Built an automated dashboard that continuously updates income ranges across every Moneyview product for cohort analysis and questionnaire design.",
     why: "I wanted research teams spending their time on the questions, not reassembling the same spreadsheet.",
   },
   {
-    name: "Women's Lending Cohort Dashboard",
+    name: "Women's Lending Cohort Dashboard", short: "Women's Lending",
     problem: "There was no clear internal view of repayment behaviour across user segments to guide marketing spend.",
     solution: "Built a Metabase dashboard surfacing repayment patterns from internal data, which directly informed a shift toward women-focused lending campaigns.",
     why: "I wanted a dashboard that stakeholders actually opened before making a call, not one built for its own sake.",
   },
   {
-    name: "FGD Analytics Dashboard",
+    name: "FGD Analytics Dashboard", short: "Focus Groups",
     problem: "Focus group research was scattered across individual files with no way to compare studies or track progress.",
     solution: "Built a centralised dashboard consolidating every FGD into one place for cross-study comparison and historical review.",
     why: "Research the team already did was getting lost. I wanted it to compound instead of disappearing after one report.",
   },
+];
+
+const BUILDS = [
+  ...VOICE_AGENT_ENTRIES.map(e => ({ ...e, group: "AI Agents" })),
+  ...ANALYTICS_ENTRIES.map(e => ({ ...e, group: "Analytics" })),
 ];
 
 const RESEARCH_LINE =
@@ -147,6 +154,7 @@ const EntryCard = ({ e }) => (
    COMPONENT
 ───────────────────────────────────────────────────────────── */
 export default function Work() {
+  const plain = usePlain();
   const sectionRef = useRef(null);
   const stageRef   = useRef(null);
   const boxRef     = useRef(null);
@@ -218,7 +226,7 @@ export default function Work() {
         scrollTrigger: { trigger: el, start: "top 88%" },
       });
     });
-  }, { scope: sectionRef });
+  }, { scope: sectionRef, dependencies: [plain], revertOnUpdate: true });
 
   return (
     <section ref={sectionRef} id="work" style={{ background: "#F9F9F7", borderTop: "1px solid #ECEAE4", position: "relative" }}>
@@ -280,7 +288,7 @@ export default function Work() {
       </div>
 
       {/* ── Everything built there, continuing inside the opened box ── */}
-      <div style={{ background: GREEN, padding: "40px clamp(16px,5vw,48px) 120px", marginTop: -1 }}>
+      <div style={{ background: GREEN, padding: "40px var(--gut) 120px", marginTop: -1, "--gut": "clamp(16px,5vw,48px)" }}>
         <div style={{ maxWidth: 980, margin: "0 auto" }}>
 
           <div className="work-in" style={{ maxWidth: 680, margin: "0 auto" }}>
@@ -319,18 +327,21 @@ export default function Work() {
             </div>
           </Card>
 
-          {/* Voice agents and automation */}
-          <Chapter title="AI Agents" note="Voice agents, transcript analysis and research automation." />
-          <div style={{ display: "grid", gap: 24 }}>
-            {VOICE_AGENT_ENTRIES.map(e => <EntryCard key={e.name} e={e} />)}
-          </div>
+          {plain && <>
+            <Chapter title="AI Agents" note="Voice agents, transcript analysis and research automation." />
+            <div style={{ display: "grid", gap: 24 }}>
+              {VOICE_AGENT_ENTRIES.map(e => <EntryCard key={e.name} e={e} />)}
+            </div>
+            <Chapter title="Analytics" note="Four dashboards across Consumer Insights, Support and Lending." />
+            <div style={{ ...autoGrid(380), gap: 24 }}>
+              {ANALYTICS_ENTRIES.map(e => <EntryCard key={e.name} e={e} />)}
+            </div>
+          </>}
+        </div>
 
-          {/* Dashboards */}
-          <Chapter title="Analytics" note="Four dashboards across Consumer Insights, Support and Lending." />
-          <div style={{ ...autoGrid(380), gap: 24 }}>
-            {ANALYTICS_ENTRIES.map(e => <EntryCard key={e.name} e={e} />)}
-          </div>
+        {!plain && <BuildsWheel items={BUILDS} />}
 
+        <div style={{ maxWidth: 980, margin: "0 auto" }}>
           <p className="work-in" style={{ maxWidth: 680, margin: "64px auto 0", fontFamily: NIPPO, fontWeight: 300, fontSize: "1.02rem", color: "#c8d8cc", lineHeight: 1.85 }}>
             {RESEARCH_LINE}
           </p>

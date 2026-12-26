@@ -1,69 +1,35 @@
-/* src/components/Projects.jsx */
+/* src/components/Projects.jsx — Mirror. The name and its reflection drift in
+   from opposite sides and lock together as you scroll. */
 
-import { useRef, useEffect } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-
-gsap.registerPlugin(ScrollTrigger);
-
-const ARRAY = "'Array', monospace";
-const MONO  = "'Space Mono', monospace";
+import { useEffect, useRef } from "react";
+import { scrub, ramp, usePlain } from "./scroll";
 
 export default function Projects() {
-  const sectionRef = useRef(null);
-  const headingRef = useRef(null);
-  const noteRef    = useRef(null);
+  const plain = usePlain();
+  const stage = useRef(null), top = useRef(null), low = useRef(null), line = useRef(null), copy = useRef(null);
 
   useEffect(() => {
-    const ctx = gsap.context(() => {
-      gsap.fromTo(headingRef.current,
-        { opacity: 0, y: 24 },
-        {
-          opacity: 1, y: 0, duration: 0.7, ease: "power2.out",
-          scrollTrigger: { trigger: headingRef.current, start: "top 82%" },
-        }
-      );
-      gsap.fromTo(noteRef.current,
-        { opacity: 0 },
-        {
-          opacity: 1, duration: 0.6, ease: "power2.out", delay: 0.15,
-          scrollTrigger: { trigger: noteRef.current, start: "top 82%" },
-        }
-      );
-    }, sectionRef);
-    return () => ctx.revert();
-  }, []);
+    if (plain) return;
+    return scrub(stage.current, p => {
+      const off = 1 - ramp(p, 0, 0.62), late = ramp(p, 0.5, 0.78);
+      top.current.style.transform = `translateX(${-off * 62}vw) skewX(${off * -24}deg)`;
+      low.current.style.transform = `translateX(${off * 62}vw) scaleY(-1) skewX(${off * -24}deg)`;
+      line.current.style.transform = `scaleX(${1 - off})`;
+      copy.current.style.opacity = late;
+      copy.current.style.transform = `translateY(${(1 - late) * 30}px)`;
+    }, { start: "top 70%" });
+  }, [plain]);
 
   return (
-    <section ref={sectionRef} id="projects" style={{
-      background: "#F9F9F7", padding: "120px 56px 100px", borderTop: "1px solid #ECEAE4",
-    }}>
-      {/* Subtle outer container outline */}
-      <div style={{
-        maxWidth: 1400, margin: "0 auto",
-        border: "1px solid rgba(10,10,11,0.15)",
-        borderRadius: 14,
-        padding: "72px 60px 80px",
-        background: "linear-gradient(180deg, #FBFAF7 0%, #F5F3EE 100%)",
-        boxShadow: "0 24px 60px rgba(10,10,11,0.08), 0 8px 20px rgba(10,10,11,0.04), inset 0 1px 0 rgba(255,255,255,0.8)",
-        display: "flex", flexDirection: "column", alignItems: "center",
-      }}>
-        <div ref={headingRef} style={{ marginBottom: 64, textAlign: "center" }}>
-          <div style={{ fontFamily: MONO, fontSize: ".6rem", letterSpacing: ".28em", textTransform: "uppercase", color: "#666", marginBottom: 10, fontWeight: 700 }}>
-            Building
-          </div>
-          <div style={{ fontFamily: ARRAY, fontSize: "clamp(2.6rem,5.5vw,4.4rem)", letterSpacing: ".04em", textTransform: "uppercase", color: "#0A0A0B", lineHeight: 1 }}>
-            Projects
-          </div>
-        </div>
-
-        {/* Simple note — no empty boxes */}
-        <div ref={noteRef} style={{
-          fontFamily: MONO, fontSize: ".58rem", letterSpacing: ".22em",
-          textTransform: "uppercase", color: "#999", fontWeight: 600,
-          opacity: 0,
-        }}>
-          — More coming soon
+    <section id="projects" ref={stage} data-dark key={plain ? "plain" : "stage"} className={plain ? "mirror plain" : "mirror"}>
+      <div className="mirror-view">
+        <div className="mirror-label">Projects</div>
+        <h2 ref={top} className="mirror-word">Mirror</h2>
+        <div ref={line} className="mirror-line" />
+        <div ref={low} className="mirror-word mirror-low" aria-hidden="true">Mirror</div>
+        <div ref={copy} className="mirror-copy">
+          <p>A consumer intelligence platform. Much bigger than Prima, and what I'm building now.</p>
+          <span>More coming soon</span>
         </div>
       </div>
     </section>

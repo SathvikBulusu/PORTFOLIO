@@ -1,5 +1,8 @@
-/* src/components/Journey.jsx — the four eras, and the skills list.
-   Both used to sit behind the hero's Journey popup; now they are in the page. */
+/* src/components/Journey.jsx — the four eras as cards that stack up on scroll,
+   and the skills as a 3D cylinder of words that turns on scroll. */
+
+import { useEffect, useRef } from "react";
+import { scrub, usePlain } from "./scroll";
 
 /* ── Journey arc cards ── */
 const ARC_CARDS = [
@@ -65,61 +68,91 @@ const SKILLS_GROUPS = [
   }
 ];
 
-const ARRAY = "'Array', monospace";
-const MONO  = "'Space Mono', monospace";
-const NIPPO = "'Nippo', sans-serif";
-
-const section = { background: "#F9F9F7", padding: "120px 48px", borderTop: "1px solid #ECEAE4" };
-const grid = min => ({ display: "grid", gridTemplateColumns: `repeat(auto-fit, minmax(min(100%, ${min}px), 1fr))` });
-
-const Heading = ({ children }) => (
-  <h2 className="rv" style={{ fontFamily: ARRAY, fontWeight: 600, fontSize: "clamp(2rem,5vw,4rem)", letterSpacing: ".04em", textTransform: "uppercase", color: "#0A0A0B", lineHeight: 1.05, marginBottom: 56 }}>
-    {children}
-  </h2>
-);
-
-const Tag = ({ children }) => (
-  <span style={{ fontFamily: MONO, fontSize: ".6rem", letterSpacing: ".06em", textTransform: "uppercase", color: "#444", border: "1px solid rgba(10,10,11,0.2)", borderRadius: 5, padding: "5px 10px" }}>
-    {children}
-  </span>
-);
-
 export default function Journey() {
+  const plain = usePlain();
+  const cards = useRef([]);
+
+  /* A covered card shrinks back a little as the next one slides over it */
+  useEffect(() => {
+    if (plain) return;
+    const stops = cards.current.slice(1).map((next, i) =>
+      scrub(next, p => { cards.current[i].style.transform = `scale(${1 - p * 0.07}) rotateX(${p * 5}deg)`; },
+        { start: "top bottom", end: "top 14%" }));
+    return () => { stops.forEach(f => f()); cards.current.forEach(c => { if (c) c.style.transform = ""; }); };
+  }, [plain]);
+
   return (
-    <section id="journey" style={section}>
-      <div style={{ maxWidth: 1400, margin: "0 auto" }}>
-        <Heading>Journey</Heading>
-        <div style={{ ...grid(260), gap: "48px 36px" }}>
-          {ARC_CARDS.map((c, i) => {
-            const now = i === ARC_CARDS.length - 1;
-            return (
-              <div key={c.n} className="rv" style={{ borderTop: `2px solid ${now ? "#9333EA" : "#0A0A0B"}`, paddingTop: 20 }}>
-                <div style={{ fontFamily: MONO, fontSize: ".66rem", letterSpacing: ".12em", color: now ? "#9333EA" : "#666", marginBottom: 12 }}>{c.period}</div>
-                <h3 style={{ fontFamily: ARRAY, fontWeight: 600, fontSize: "1.45rem", letterSpacing: ".03em", textTransform: "uppercase", color: "#0A0A0B", lineHeight: 1.1, marginBottom: 14 }}>{c.era}</h3>
-                <p style={{ fontFamily: NIPPO, fontWeight: 300, fontSize: ".98rem", color: "#555", lineHeight: 1.7, marginBottom: 18 }}>{c.desc}</p>
-                <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>{c.tags.map(t => <Tag key={t}>{t}</Tag>)}</div>
+    <section id="journey" className="sec">
+      <h2 className="rv sec-title">Journey</h2>
+      <div className={plain ? "eras plain" : "eras"}>
+        {ARC_CARDS.map((c, i) => (
+          <div key={c.n} className="era-slot" style={{ "--i": i }}>
+            <article ref={el => cards.current[i] = el} className={`era${i === ARC_CARDS.length - 1 ? " now" : ""}`}>
+              <div className="era-n" aria-hidden="true">{c.n}</div>
+              <div className="era-body">
+                <div className="era-when">{c.period}</div>
+                <h3>{c.era}</h3>
+                <p>{c.desc}</p>
+                <div className="tags">{c.tags.map(t => <span key={t}>{t}</span>)}</div>
               </div>
-            );
-          })}
-        </div>
+            </article>
+          </div>
+        ))}
       </div>
     </section>
   );
 }
 
+const WORDS = SKILLS_GROUPS.flatMap(g => g.items.map(text => ({ text, group: g.group })));
+const STEP = 17; /* degrees between two words on the cylinder */
+
 export function Skills() {
+  const plain = usePlain();
+  const stage = useRef(null), words = useRef([]), group = useRef(null);
+
+  useEffect(() => {
+    if (plain) return;
+    let last = 0;
+    const draw = p => {
+      last = p;
+      const pos = p * (WORDS.length - 1);
+      const line = Math.min(window.innerHeight * 0.115, window.innerWidth * 0.13), R = line / (2 * Math.tan(STEP * Math.PI / 360));
+      words.current.forEach((el, i) => {
+        const a = (i - pos) * STEP, show = Math.abs(a) < 84;
+        el.style.visibility = show ? "visible" : "hidden";
+        if (!show) return;
+        el.style.transform = `translate(-50%,-50%) translateZ(${-R}px) rotateX(${-a}deg) translateZ(${R}px)`;
+        el.style.opacity = 0.1 + 0.9 * Math.cos(a * Math.PI / 180) ** 2.4;
+      });
+      group.current.textContent = WORDS[Math.round(pos)].group;
+    };
+    const stop = scrub(stage.current, draw);
+    const onResize = () => draw(last);
+    window.addEventListener("resize", onResize);
+    return () => { stop(); window.removeEventListener("resize", onResize); };
+  }, [plain]);
+
+  if (plain) return (
+    <section id="skills" key="plain" className="sec">
+      <h2 className="sec-title">Skills</h2>
+      <div className="skills-plain">
+        {SKILLS_GROUPS.map(g => (
+          <div key={g.group}><h3>{g.group}</h3><div className="tags">{g.items.map(t => <span key={t}>{t}</span>)}</div></div>
+        ))}
+      </div>
+    </section>
+  );
+
   return (
-    <section id="skills" style={section}>
-      <div style={{ maxWidth: 1400, margin: "0 auto" }}>
-        <Heading>Skills</Heading>
-        <div style={{ ...grid(280), gap: "40px 36px" }}>
-          {SKILLS_GROUPS.map(g => (
-            <div key={g.group} className="rv">
-              <h3 style={{ fontFamily: MONO, fontWeight: 700, fontSize: ".7rem", letterSpacing: ".14em", textTransform: "uppercase", color: "#0A0A0B", marginBottom: 14 }}>{g.group}</h3>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>{g.items.map(it => <Tag key={it}>{it}</Tag>)}</div>
-            </div>
-          ))}
+    <section id="skills" key="stage" ref={stage} className="skills" style={{ height: `${WORDS.length * 11 + 100}vh` }}>
+      <div className="skills-view">
+        <div className="skills-head">
+          <h2 className="sec-title">Skills</h2>
+          <div ref={group} className="skills-group" aria-hidden="true" />
         </div>
+        <ul className="cyl">
+          {WORDS.map((w, i) => <li key={w.group + w.text} ref={el => words.current[i] = el} style={{ "--len": w.text.length }}>{w.text}</li>)}
+        </ul>
       </div>
     </section>
   );
