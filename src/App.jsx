@@ -4,27 +4,22 @@ import { useState, useEffect, useRef } from "react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useLenis, useGsapReveal } from "./components/LenisProvider";
 import OrbMenu   from "./components/OrbMenu";
-import Journey, { Skills } from "./components/Journey";
+import Skills    from "./components/Skills";
 import Work      from "./components/Work";
 import Writing   from "./components/Writing";
 import Projects  from "./components/Projects";
 import Frames     from "./components/Frames";
 import LocationBox       from "./components/LocationBox";
 import Footer    from "./components/Footer";
-import ParticleStage from "./components/ParticleStage";
-import { scrub, ramp, usePlain } from "./components/scroll";
+import RootStage from "./components/RootStage";
+import { scrub, usePlain } from "./components/scroll";
 
-const BIO = "I turn messy human feedback into decisions. At Moneyview I built Prima, an AI platform that codes survey answers in minutes instead of days. Now I'm building Mirror, a consumer intelligence platform.";
-
-const SQUARES = [
-  { left:"16%", top:"33%", size:18, depth:1.2, fAmt:7,  fSpd:1.0, phase:0.0 },
-  { left:"74%", top:"31%", size:16, depth:0.8, fAmt:5,  fSpd:0.9, phase:1.2 },
-  { left:"14%", top:"58%", size:48, depth:0.5, fAmt:9,  fSpd:0.7, phase:2.1 },
-  { left:"78%", top:"56%", size:16, depth:1.4, fAmt:6,  fSpd:1.1, phase:0.8 },
-  { left:"46%", top:"22%", size:12, depth:1.0, fAmt:4,  fSpd:1.3, phase:1.6 },
-  { left:"50%", top:"71%", size:12, depth:0.9, fAmt:8,  fSpd:0.8, phase:0.4 },
-  { left:"6%",  top:"48%", size:10, depth:1.6, fAmt:5,  fSpd:1.2, phase:2.8 },
-  { left:"90%", top:"46%", size:34, depth:0.6, fAmt:7,  fSpd:0.6, phase:1.9 },
+/* The front page: one question asked of each thing I love, going down to the root */
+const QUESTIONS = [
+  "Why do games keep us up all night?",
+  "Why does some tech feel like magic?",
+  "Why do some businesses last?",
+  "Why do good products feel obvious?",
 ];
 
 /* Snow flakes for loader — fixed at module level */
@@ -69,15 +64,20 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:2;opa
 /* ── Cursor pill ── */
 .cpill{position:fixed;top:0;left:0;pointer-events:none;z-index:9998;background:#0A0A0B;color:#F9F9F7;padding:5px 13px;border-radius:100px;font-family:'Space Mono',monospace;font-size:.5rem;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;opacity:0;transition:opacity .15s;}
 
-/* ── Hero: a tall stage with a sticky screen ── */
-.hero{height:420vh;position:relative;background:#060608;}
-.hero.plain{height:auto;background:#F9F9F7;}
-.hero-view{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#F9F9F7;}
-.hero-first{position:absolute;inset:0;}
-.hero-tag{position:absolute;top:calc(42% + clamp(48px,8vw,110px));left:0;right:0;text-align:center;padding:0 24px;z-index:3;font-weight:300;font-size:clamp(1.05rem,1.7vw,1.35rem);line-height:1.6;color:#444;}
-.hero-name{position:absolute;top:42%;left:0;right:0;transform:translateY(-50%);text-align:center;font-family:'Array',monospace;font-weight:600;font-size:min(15vw,150px);color:#0A0A0B;}
-.hero-bio{background:#060608;color:#F9F9F7;padding:96px 24px;}
-.hero-bio p{max-width:820px;margin:0 auto;font-size:1.4rem;line-height:1.7;}
+/* ── Front page: paper above the ground line, black below it ── */
+.hero{position:relative;background:linear-gradient(#F9F9F7 100vh,#0A0A0B 100vh);background:linear-gradient(#F9F9F7 100svh,#0A0A0B 100svh);}
+.root-canvas{position:sticky;top:0;display:block;width:100%;height:100vh;height:100svh;margin-bottom:-100vh;margin-bottom:-100svh;pointer-events:none;}
+.hero-first{position:relative;height:100vh;height:100svh;min-height:480px;}
+.hero-love,.ask p,.root-end h2,.root-end p{text-wrap:balance;}
+.hero-love{position:absolute;top:max(13vh,112px);left:0;right:0;padding:0 24px;text-align:center;font-size:clamp(1.1rem,1.75vw,1.5rem);line-height:1.5;color:#0A0A0B;}
+.hero-why{position:absolute;top:41%;left:0;right:0;transform:translateY(-50%);text-align:center;font-family:'Array',monospace;font-weight:600;font-size:min(24vw,300px);line-height:1;}
+.ask{min-height:82vh;display:flex;align-items:center;padding:0 max(48px,calc((100vw - 1240px)/2));}
+.ask.right{justify-content:flex-end;}
+.ask p{position:relative;width:min(50vw,640px);font-family:'Array',monospace;font-weight:600;font-size:clamp(1.55rem,3.7vw,3.4rem);line-height:1.16;color:#F9F9F7;}
+.root-end{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8vh 24px;color:#F9F9F7;}
+.root-gem{width:100%;height:36vh;}
+.root-end h2{position:relative;margin-top:5vh;max-width:18em;font-family:'Array',monospace;font-weight:600;font-size:clamp(1.55rem,3.7vw,3.4rem);line-height:1.16;}
+.root-end p{position:relative;margin-top:22px;max-width:34em;font-size:clamp(1.05rem,1.5vw,1.3rem);line-height:1.6;color:#D9D8D2;}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
 
 /* ── Shared section pieces ── */
@@ -85,20 +85,6 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:2;opa
 .sec-title{max-width:1400px;margin:0 auto 56px;font-family:'Array',monospace;font-weight:600;font-size:clamp(2rem,5vw,4rem);letter-spacing:.04em;text-transform:uppercase;color:#0A0A0B;line-height:1.05;}
 .tags{display:flex;flex-wrap:wrap;gap:6px;}
 .tags span{font-family:'Space Mono',monospace;font-size:.62rem;letter-spacing:.06em;text-transform:uppercase;border:1px solid currentColor;border-radius:5px;padding:5px 10px;opacity:.75;}
-
-/* ── Journey: cards stack as you scroll ── */
-.eras{max-width:1400px;margin:0 auto;}
-.era-slot{position:sticky;top:calc(14vh + var(--i)*14px);perspective:1400px;padding-bottom:9vh;}
-.era{min-height:58vh;border-radius:20px;background:#fff;color:#0A0A0B;border:1px solid #E2DFD7;box-shadow:0 -14px 50px rgba(10,10,11,.09);padding:clamp(26px,4.5vw,64px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:end;gap:36px;transform-origin:50% 0;will-change:transform;}
-.era-slot:nth-child(2) .era{background:#F1EFE9;}
-.era-slot:nth-child(3) .era{background:#DFDBFA;}
-.era.now{background:#0A0A0B;color:#F9F9F7;border-color:#0A0A0B;}
-.era-n{align-self:start;font-family:'Array',monospace;font-weight:600;font-size:clamp(5.5rem,20vw,18rem);line-height:.8;letter-spacing:-.02em;}
-.era-when{font-family:'Space Mono',monospace;font-size:.78rem;letter-spacing:.1em;margin-bottom:14px;}
-.era h3{font-family:'Array',monospace;font-weight:600;font-size:clamp(1.7rem,3.6vw,3rem);letter-spacing:.02em;text-transform:uppercase;line-height:1.05;margin-bottom:18px;}
-.era p{font-size:1.1rem;line-height:1.65;margin-bottom:22px;max-width:52ch;}
-.eras.plain .era-slot{position:static;padding-bottom:20px;}
-.eras.plain .era{min-height:0;}
 
 /* ── Moneyview: wheel of builds ── */
 .wheel{position:relative;margin:80px calc(var(--gut)*-1) 0;}
@@ -145,9 +131,6 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:2;opa
 .month h3{width:120px;padding-top:20px;font-family:'Space Mono',monospace;font-weight:700;font-size:.72rem;color:#555;}
 .month>div{flex:1 1 280px;min-width:0;}
 .post{display:block;font-weight:300;font-size:clamp(1.25rem,2.6vw,2.1rem);line-height:1.3;color:#0A0A0B;text-decoration:none;padding:16px 24px 16px 0;}
-@keyframes cue{0%{transform:scaleY(0);transform-origin:top;}50%{transform:scaleY(1);transform-origin:top;}51%{transform-origin:bottom;}100%{transform:scaleY(0);transform-origin:bottom;}}
-.cue{width:1px;height:44px;background:#0A0A0B;animation:cue 2.2s ease-in-out infinite;}
-@media(prefers-reduced-motion:reduce){.cue{animation:none;}}
 
 /* ── Frames grid + orb size ── */
 .frames-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;max-width:1400px;margin:0 auto;}
@@ -155,9 +138,6 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:2;opa
 .orb-wrap{transition:opacity .35s,transform .35s;}
 .orb-away{opacity:0;transform:translateY(30px);}
 .orb-away *{pointer-events:none!important;}
-
-/* ── Glassmorphic floating squares ── */
-.gsq{position:absolute;background:rgba(255,255,255,0.72);border:1px solid rgba(10,10,11,0.10);backdrop-filter:blur(16px) saturate(130%);-webkit-backdrop-filter:blur(16px) saturate(130%);box-shadow:0 8px 32px rgba(0,0,0,0.08),0 2px 8px rgba(0,0,0,0.04),inset 0 1px 0 rgba(255,255,255,1),inset 0 -1px 0 rgba(0,0,0,0.03);will-change:transform;}
 
 .rv{opacity:0;}
 
@@ -177,10 +157,9 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:2;opa
   .orb-wrap{bottom:12px!important;right:10px!important;}
   .orb-canvas{width:110px;height:110px;}
   .hero-bar{top:26px!important;left:20px!important;right:20px!important;}
-  .era-slot{top:calc(11vh + var(--i)*10px);padding-bottom:7vh;}
-  .era{grid-template-columns:1fr;min-height:62vh;gap:20px;}
-  .era-n{font-size:6.5rem;}
-  .era p{font-size:1.02rem;line-height:1.55;}
+  .hero-love{top:23%;}
+  .ask{padding:0 20px;min-height:74vh;}
+  .ask p{width:66vw;}
   .skills-head{left:20px;right:20px;display:block;}
   .skills-group{text-align:left;margin-top:10px;}
   .mirror-label{left:20px;}
@@ -246,46 +225,6 @@ function CursorPill() {
   return <div ref={ref} className="cpill" />;
 }
 
-/* ── FloatingSquares ── */
-function FloatingSquares() {
-  const refs = useRef([]); const mouse = useRef({ x:0, y:0 }); const curr = useRef({ x:0, y:0 });
-  useEffect(() => {
-    const onMove = e => { mouse.current = { x:(e.clientX/window.innerWidth-.5)*2, y:(e.clientY/window.innerHeight-.5)*2 }; };
-    window.addEventListener("mousemove", onMove);
-    let raf;
-    const tick = t => {
-      raf = requestAnimationFrame(tick);
-      curr.current.x += (mouse.current.x - curr.current.x) * .04; curr.current.y += (mouse.current.y - curr.current.y) * .04;
-      refs.current.forEach((el, i) => { if (!el) return; const sq = SQUARES[i]; const mx = curr.current.x*sq.depth*-16; const my = curr.current.y*sq.depth*-16; const fy = Math.sin(t*.001*sq.fSpd+sq.phase)*sq.fAmt; const fr = Math.sin(t*.0007*sq.fSpd+sq.phase)*1.2; el.style.transform = `translate(${mx}px,${my+fy}px) rotate(${fr}deg)`; });
-    };
-    tick(0);
-    return () => { cancelAnimationFrame(raf); window.removeEventListener("mousemove", onMove); };
-  }, []);
-  return (
-    <div style={{ position:"absolute", inset:0, pointerEvents:"none", zIndex:1 }}>
-      {SQUARES.map((sq, i) => (<div key={i} ref={el => refs.current[i] = el} className="gsq" style={{ left:sq.left, top:sq.top, width:sq.size, height:sq.size }} />))}
-    </div>
-  );
-}
-
-/* ── AmbientPhoto ── */
-function AmbientPhoto() {
-  const photoGlob = import.meta.glob("./photos/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}", { eager:true });
-  const photos = Object.values(photoGlob).map(m => m.default);
-  const ref = useRef(null);
-  useEffect(() => {
-    const el = ref.current; if (!el) return;
-    const onMove  = () => { el.style.opacity = "0.16"; el.style.filter = "blur(32px)"; };
-    const onLeave = () => { el.style.opacity = "0.06"; el.style.filter = "blur(48px)"; };
-    window.addEventListener("mousemove", onMove); window.addEventListener("mouseleave", onLeave);
-    return () => { window.removeEventListener("mousemove", onMove); window.removeEventListener("mouseleave", onLeave); };
-  }, []);
-  if (!photos.length) return null;
-  return (
-    <img ref={ref} src={photos[0]} alt="" style={{ position:"absolute", top:"50%", left:"50%", transform:"translate(-50%,-50%)", width:"60%", height:"60%", objectFit:"cover", opacity:0.06, filter:"blur(48px)", transition:"opacity .8s ease, filter .8s ease", pointerEvents:"none", zIndex:0 }} />
-  );
-}
-
 /* ── Loader with snow ── */
 function Loader({ phase }) {
   const a = phase === "active" || phase === "fadeout";
@@ -315,55 +254,65 @@ function Loader({ phase }) {
   );
 }
 
-/* ── Hero ──
-   Scroll 1: the name breaks apart and the page turns black.
-   Scroll 2: the bio forms out of particles. See ParticleStage. */
+/* ── Front page ──
+   WHY? on the landing, then the roots lead down through four questions to the
+   one thing they share. The drawing is RootStage; the words are plain HTML
+   that brightens as it scrolls in. */
 function Hero({ show }) {
   const time = useIST(); const views = useViews(); const plain = usePlain();
-  const stage = useRef(null), view = useRef(null), first = useRef(null), progress = useRef(0);
+  const section = useRef(null);
 
   useEffect(() => {
     if (plain) return;
-    return scrub(stage.current, p => {
-      progress.current = p;
-      const out = ramp(p, 0.01, 0.13), dark = ramp(p, 0.08, 0.2), mix = (a, b) => Math.round(a + (b - a) * dark);
-      first.current.style.opacity = 1 - out;
-      first.current.style.visibility = out === 1 ? "hidden" : "visible";
-      first.current.style.transform = `scale(${1 + out * 0.12})`;
-      view.current.style.backgroundColor = `rgb(${mix(249, 6)},${mix(249, 6)},${mix(247, 8)})`;
+    const stops = [...section.current.querySelectorAll("[data-words]")].map(el => {
+      const words = [...el.children];
+      return scrub(el, p => words.forEach((w, i) => { w.style.opacity = 0.16 + 0.84 * Math.min(1, Math.max(0, p * (words.length + 2) - i) / 3); }),
+        el.tagName === "H2" ? { start: "top 98%", end: "top 70%" } : { start: "top 88%", end: "top 52%" });
     });
+    return () => stops.forEach(f => f());
   }, [plain]);
 
+  const words = text => text.split(" ").flatMap((w, i) => [i ? " " : "", <span key={i}>{w}</span>]);
+  const mono = { fontFamily:"'Space Mono',monospace", fontSize:".72rem", color:"#555", lineHeight:1.7 };
+
   return (
-    <section className={plain ? "hero plain" : "hero"} id="hero" ref={stage} key={plain ? "plain" : "stage"} data-dark={plain ? undefined : "top -45%"}>
-      <div className="hero-view" ref={view}>
-        {!plain && <ParticleStage text={BIO} progress={progress} active={show} />}
-        <h1 className={plain ? "hero-name" : "sr"}>SATHVIK</h1>
-        <div className="hero-first" ref={first}>
-          <AmbientPhoto />
-          <FloatingSquares />
-          <div className="hero-bar" style={{ position:"absolute", top:40, left:48, right:48, display:"flex", justifyContent:"space-between", alignItems:"flex-start", zIndex:3 }}>
-            <div>
-              <div style={{ fontFamily:"'Array',monospace", fontSize:"2.4rem", letterSpacing:".12em", textTransform:"uppercase", color:"#0A0A0B", lineHeight:1 }}>AT23</div>
-              {views && <div style={{ fontFamily:"'Space Mono',monospace", fontSize:".62rem", letterSpacing:".12em", color:"#555", marginTop:7 }}>{views.toLocaleString()} {views === 1 ? "visitor" : "visitors"}</div>}
-            </div>
-            <div style={{ fontFamily:"'Space Mono',monospace", fontSize:".62rem", letterSpacing:".1em", color:"#555", textAlign:"right", lineHeight:1.7 }}>LOCAL TIME<br />{time} IST</div>
-          </div>
-          <p className="hero-tag">I build systems that simplify complex problems.</p>
+    <section className="hero" id="hero" ref={section} key={plain ? "plain" : "stage"}>
+      {!plain && <RootStage word="WHY?" section={section} active={show} />}
 
-          {/* Scroll cue */}
-          <div style={{ position:"absolute", bottom:32, left:"50%", transform:"translateX(-50%)", display:"flex", flexDirection:"column", alignItems:"center", gap:12, zIndex:3 }}>
-            <span style={{ fontFamily:"'Space Mono',monospace", fontSize:".62rem", letterSpacing:".16em", color:"#555" }}>Scroll</span>
-            <span className="cue" aria-hidden="true" />
+      <div className="hero-first">
+        <div className="hero-bar" style={{ position:"absolute", top:40, left:48, right:48, display:"flex", justifyContent:"space-between", alignItems:"flex-start", zIndex:3 }}>
+          <div>
+            <div style={{ fontFamily:"'Array',monospace", fontSize:"2.4rem", letterSpacing:".12em", color:"#0A0A0B", lineHeight:1, marginBottom:8 }}>AT23</div>
+            <div style={mono}>Sathvik Bulusu</div>
+            {views && <div style={mono}>{views.toLocaleString()} {views === 1 ? "visitor" : "visitors"}</div>}
           </div>
+          <div style={{ ...mono, textAlign:"right" }}>Bangalore<br />{time}</div>
+        </div>
 
-          {/* India location box — bottom-left */}
-          <div className="loc-wrap" style={{ position: "absolute", bottom: 40, left: 32, zIndex: 3 }}>
-            <LocationBox />
-          </div>
+        <p className="hero-love">I love games, tech, business and good products.</p>
+        <h1 className={plain ? "hero-why" : "sr"}>Why?</h1>
+
+        <div style={{ position:"absolute", bottom:28, left:"50%", transform:"translateX(-50%)", zIndex:3 }}>
+          <span style={{ ...mono, color:"#0A0A0B", background:"#F9F9F7", padding:"4px 10px", whiteSpace:"nowrap" }}>Scroll to the root</span>
+        </div>
+
+        <div className="loc-wrap" style={{ position:"absolute", bottom:40, left:32, zIndex:3 }}>
+          <LocationBox />
         </div>
       </div>
-      {plain ? <div className="hero-bio"><p>{BIO}</p></div> : <p className="sr">{BIO}</p>}
+
+      <div data-dark="top 85%">
+        {QUESTIONS.map((q, i) => (
+          <div key={q} className={i % 2 ? "ask right" : "ask"} data-side={i % 2 ? "right" : "left"}>
+            <p data-words="">{words(q)}</p>
+          </div>
+        ))}
+        <div className="root-end">
+          {!plain && <div className="root-gem" data-gem="" />}
+          <h2 data-words="">{words("The future of products starts at the root.")}</h2>
+          <p>I keep asking why until I get there. Then I build.</p>
+        </div>
+      </div>
     </section>
   );
 }
@@ -394,7 +343,6 @@ export default function App() {
       <div style={{ opacity:show ? 1 : 0, transition:"opacity .55s ease" }}>
         <OrbMenu />
         <Hero show={show} />
-        <Journey />
         <Work />
         <Projects />
         <Skills />

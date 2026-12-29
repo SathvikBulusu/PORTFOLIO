@@ -32,9 +32,9 @@ The app is a single-page portfolio with a scroll-based layout. All sections are 
 | `components/OrbMenu.jsx` | Fixed bottom-right 3D nav orb (R3F Canvas + GSAP popup) |
 | `components/Work.jsx` | Moneyview section, scroll only: a sticky stage where a box loads and opens (GSAP scrub), then Prima, then `BuildsWheel` |
 | `components/BuildsWheel.jsx` | Curved wheel of names that turns on scroll; the name at the pointer has its story open beside it (AI Agents and Analytics) |
-| `components/ParticleStage.jsx` | Hero canvas: name made of dots, breaks apart on scroll, bio forms from particles |
+| `components/RootStage.jsx` | Front page canvas: WHY? made of dots, roots that grow down on scroll past four questions, and the gem they end in |
 | `components/scroll.js` | `scrub()`, `ramp()` and `usePlain()` helpers for the scroll stages |
-| `components/Journey.jsx` | `Journey` (four eras as stacking cards) and `Skills` (3D cylinder of words) |
+| `components/Skills.jsx` | 3D cylinder of skill words |
 | `components/Projects.jsx` | Projects section: Mirror, whose name and reflection lock together on scroll |
 | `components/Frames.jsx` | Photo gallery (`src/photos/`) with parallax and an optional like button, no lightbox |
 | `components/LocationBox.jsx` | Location box in the hero, bottom-left (hidden on mobile) |
@@ -44,6 +44,8 @@ The app is a single-page portfolio with a scroll-based layout. All sections are 
 | `components/Footer.jsx` | Footer with contact links |
 
 ### Key patterns
+
+**Theme:** getting to the root of things (games, tech, business, good products). The front page opens on a question, not a name, and gives away little about work; his name stays small in the corner.
 
 **Scroll, not clicks:** content must never sit behind a click, popup or overlay. Reveal it on scroll. Only real links, the optional photo like and the touch menu respond to clicks.
 

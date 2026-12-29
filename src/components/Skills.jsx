@@ -1,24 +1,8 @@
-/* src/components/Journey.jsx — the four eras as cards that stack up on scroll,
-   and the skills as a 3D cylinder of words that turns on scroll. */
+/* src/components/Skills.jsx — the skills as a 3D cylinder of words that
+   turns on scroll. */
 
 import { useEffect, useRef } from "react";
 import { scrub, usePlain } from "./scroll";
-
-/* ── Journey arc cards ── */
-const ARC_CARDS = [
-  { n:"01", period:"2021–22", era:"Streamer",
-    desc:"Built live production systems from scratch. Layouts, overlays, OBS automation. First time I cared about how something felt, not just whether it ran.",
-    tags:["Design","Live Systems","Social Media"] },
-  { n:"02", period:"2022–25", era:"Data Science",
-    desc:"Self-taught the full DS stack. Learned to ask the right question before opening a notebook. Data without context is just noise.",
-    tags:["Analytics","Python","Machine Learning","SQL"] },
-  { n:"03", period:"2025–26", era:"Applied AI",
-    desc:"Interned at Moneyview under Consumer Insights. Built PRIMA end-to-end. First time I fully owned a product from 0 to 1.",
-    tags:["LLM Engineering","Voice Agents","Product Analytics"] },
-  { n:"04", period:"Now", era:"AI Engineering",
-    desc:"AI is the medium. Building systems that solve real problems at scale. Moving with precision.",
-    tags:["AI Engineering","Systems","Scale"] },
-];
 
 /* ── Skills data ── */
 const SKILLS_GROUPS = [
@@ -68,45 +52,10 @@ const SKILLS_GROUPS = [
   }
 ];
 
-export default function Journey() {
-  const plain = usePlain();
-  const cards = useRef([]);
-
-  /* A covered card shrinks back a little as the next one slides over it */
-  useEffect(() => {
-    if (plain) return;
-    const stops = cards.current.slice(1).map((next, i) =>
-      scrub(next, p => { cards.current[i].style.transform = `scale(${1 - p * 0.07}) rotateX(${p * 5}deg)`; },
-        { start: "top bottom", end: "top 14%" }));
-    return () => { stops.forEach(f => f()); cards.current.forEach(c => { if (c) c.style.transform = ""; }); };
-  }, [plain]);
-
-  return (
-    <section id="journey" className="sec">
-      <h2 className="rv sec-title">Journey</h2>
-      <div className={plain ? "eras plain" : "eras"}>
-        {ARC_CARDS.map((c, i) => (
-          <div key={c.n} className="era-slot" style={{ "--i": i }}>
-            <article ref={el => cards.current[i] = el} className={`era${i === ARC_CARDS.length - 1 ? " now" : ""}`}>
-              <div className="era-n" aria-hidden="true">{c.n}</div>
-              <div className="era-body">
-                <div className="era-when">{c.period}</div>
-                <h3>{c.era}</h3>
-                <p>{c.desc}</p>
-                <div className="tags">{c.tags.map(t => <span key={t}>{t}</span>)}</div>
-              </div>
-            </article>
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-}
-
 const WORDS = SKILLS_GROUPS.flatMap(g => g.items.map(text => ({ text, group: g.group })));
 const STEP = 17; /* degrees between two words on the cylinder */
 
-export function Skills() {
+export default function Skills() {
   const plain = usePlain();
   const stage = useRef(null), words = useRef([]), group = useRef(null);
 

@@ -10,7 +10,6 @@ import { usePlain } from "./scroll";
 gsap.registerPlugin(ScrollTrigger);
 
 const NAV_ITEMS = [
-  { label: "Journey",    href: "#journey" },
   { label: "Work",       href: "#work" },
   { label: "Thoughts",   href: "#writing" },
   { label: "Projects",   href: "#projects" },
