@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sketch: the walk down</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500&family=Newsreader:opsz,wght@6..72,300;6..72,400;6..72,700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#F1F1EE;color:#15171A;font-family:'Hanken Grotesk',sans-serif;overflow-x:hidden}
+#walk{height:1300vh;position:relative}
+#view{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+.say{position:absolute;top:13vh;left:max(6vw,28px);width:min(560px,84vw);opacity:0;visibility:hidden}
+.say.r{left:auto;right:max(6vw,28px)}
+.say h2{font-family:'Newsreader',serif;font-weight:400;font-size:clamp(2rem,4.3vw,4rem);line-height:1.06;letter-spacing:-.018em;text-wrap:balance}
+.say p{margin-top:18px;font-size:clamp(1rem,1.25vw,1.2rem);line-height:1.55;max-width:38ch}
+.name{position:absolute;top:28px;left:max(6vw,28px);font-weight:500;font-size:1rem}
+@media(max-width:640px){.say,.say.r{top:11vh;left:24px;right:24px;width:auto}.name{left:24px}}
+</style>
+</head>
+<body>
+<div id="walk"><div id="view">
+  <canvas id="c" aria-hidden="true"></canvas>
+  <div class="name">Sathvik Bulusu</div>
+  <div class="say" data-at=".125 .215"><h2>I watch before I move.</h2><p>Every good thing I've made started with a question and a lot of looking.</p></div>
+  <div class="say r" data-at=".245 .475"><h2>The things I love taught me how things should feel.</h2></div>
+  <div class="say" data-at=".505 .585"><h2>Then I followed real people.</h2><p>At Moneyview I built AI tools that turn what customers say into something a team can use.</p></div>
+  <div class="say r" data-at=".615 .705"><h2>What I know is the ground I walk on.</h2></div>
+  <div class="say" data-at=".745 .86"><h2>Now I'm building Mirror.</h2><p>A consumer intelligence platform.</p></div>
+  <div class="say" data-at=".925 1.2"><h2>This is only the start.</h2><p>Whatever I build, I want you to feel it.</p></div>
+</div></div>
+<script type="module" src="./leopard.js"></script>
+</body>
+</html>
