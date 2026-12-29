@@ -21,10 +21,11 @@ for s, z in (("L", 1), ("R", -1)):
     H[4][0] = H[3][0] + .115
     for i in range(4): J[f"h{s}{i}"] = (H[i], H[i + 1]); J[f"f{s}{i}"] = (F[i], F[i + 1])
 for s, z in (("L", 1), ("R", -1)): J[f"s{s}"] = (V(.16,.93,.070*z), V(.27,.68,.115*z))   # shoulder blades slide under the coat
-BONES = list(J); BI = {b: i for i, b in enumerate(BONES)}
-
 HS, HP = 1.13, V(.56,1.0,0)
 def hd(*a): return HP + (V(*a) - HP) * HS
+for s, z in (("L", 1), ("R", -1)): J[f"ear{s}"] = (hd(.566,1.083,.086*z), hd(.556,1.168,.104*z))   # each ear turns on its own
+J["jaw"] = (hd(.690,.962,0), hd(.800,.938,0))
+BONES = list(J); BI = {b: i for i, b in enumerate(BONES)}
 
 # ── Shapes: (bone, blend, distance function) ──
 P = []
@@ -108,6 +109,10 @@ def weights(p):
         for a, top, low in ((f"h{s_}0", .80, .50), (f"f{s_}0", .84, .54)): m = 1 - ss(p[:, 1], low, top); W[:, BI[a]] *= m * .97 + .03
         W[:, BI[f"s{s_}"]] *= .85 * (1 - ss(p[:, 1], .86, 1.0))
     hs = ss(p[:, 0] + (p[:, 1] - 1.0) * .35, .50, .62) * ss(p[:, 1], .84, .93); W[:, BI["head"]] = np.maximum(W[:, BI["head"]] * hs, 1e-9)
+    for s_, z in (("L", 1), ("R", -1)):
+        a, e = J[f"ear{s_}"]; ax = e - a; t = ((p - a) @ ax) / (ax @ ax); far = np.linalg.norm(p - a - np.clip(t, 0, 1)[:, None] * ax, axis=1)
+        m = ss(t, -.05, .42) * (1 - ss(far, .070, .092)) * (p[:, 2] * z > .03); W[:, BI[f"ear{s_}"]] = W[:, BI["head"]] * m; W[:, BI["head"]] *= 1 - m
+    q = (p - HP) / HS + HP; m = (1 - ss(q[:, 1], .9455, .9555)) * ss(q[:, 0], .685, .745) * (q[:, 1] > .87); W[:, BI["jaw"]] = W[:, BI["head"]] * m; W[:, BI["head"]] *= 1 - m
     ix = np.argsort(-W, 1)[:, :4]; w = np.take_along_axis(W, ix, 1) + 1e-9; return ix.astype(np.uint8), w / w.sum(1, keepdims=True)
 
 def region(p):
@@ -160,15 +165,17 @@ def belly_of(n): return np.clip(-n[:, 1] * 1.4, 0, 1)
 def ao(p, n): return np.clip(.45 * sdf(p + n * .05) / .05 + .55 * sdf(p + n * .16) / .16, 0, 1)
 
 # ── Fur: where each hair starts, which way it lies, how long it is ──
-tri = vert[face]; area = np.linalg.norm(np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0]), axis=1); NF = 200000
+tri = vert[face]; area = np.linalg.norm(np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0]), axis=1); NF = 172000
 rh = region(tri.mean(1)); pick = rng.choice(len(face), NF, p=(q := area * (1 + 5.5 * rh["head"] + 1.2 * (tri.mean(1)[:, 1] < .12))) / q.sum()); u, v = rng.random(NF), rng.random(NF); fl = u + v > 1; u[fl], v[fl] = 1 - u[fl], 1 - v[fl]
 fp = (tri[pick, 0] + u[:, None] * (tri[pick, 1] - tri[pick, 0]) + v[:, None] * (tri[pick, 2] - tri[pick, 0])).astype(np.float32); fn = nrm(grad(fp)).astype(np.float32); fr = region(fp)
 flow = np.tile(V(-1, -.28, 0), (NF, 1)); flow[fr["leg"] > .4] = V(-.15, -1, 0); hm = fr["head"] > .5; flow[hm] = nrm(fp[hm] - V(.90, 1.0, 0)); tl = fr["tail"] > .5
 tt = np.clip((tail_t(fp) * 7).astype(int), 0, 6); td = np.array([nrm(T[i + 1] - T[i]) for i in range(7)]); flow[tl] = td[tt[tl]]
 flow = nrm(flow - (flow * fn).sum(1, keepdims=True) * fn + rng.normal(0, .16, (NF, 3))); under = ss(-fn[:, 1], .1, .7) * (fp[:, 1] > .3)
-length = np.where(tl, .046, np.where(hm, .0080 + .026 * ss(.72 - fp[:, 0], 0, .14), np.where(fr["leg"] > .4, .019, .032 + .030 * under))) + .030 * ss(fp[:, 0], .30, .46) * (1 - fr["head"]) * (fp[:, 1] < .95) * (fp[:, 1] > .45); paw = fp[:, 1] < .10; length[paw] = .015; length *= rng.uniform(.65, 1.25, NF)
+length = np.where(tl, .054, np.where(hm, .0080 + .026 * ss(.72 - fp[:, 0], 0, .14), np.where(fr["leg"] > .4, .019, .034 + .040 * under))) + .030 * ss(fp[:, 0], .30, .46) * (1 - fr["head"]) * (fp[:, 1] < .95) * (fp[:, 1] > .45); paw = fp[:, 1] < .10; length[paw] = .015; length *= rng.uniform(.65, 1.25, NF)
 eye = np.min([np.where(eyexy(fp, z)[2] > -.7, np.hypot(eyexy(fp, z)[0] / 1.02, (eyexy(fp, z)[1] + .06) / .70), 9) for z in (1, -1)], 0); near = 1 - ss(eye, 1.0, 2.0); length *= 1 - .5 * near; nose = noseat(fp); length *= .55 + .45 * ss(nose, .5, 5.); keep = (eye > 1.0) & (nose > .45)
-fdir = nrm(flow * .90 + fn * .46); fp, fn, fdir, length = fp[keep], fn[keep], fdir[keep], length[keep].astype(np.float32)
+fdir = nrm(flow * .92 + fn * .42); fp, fn, fdir, length = fp[keep], fn[keep], fdir[keep], length[keep].astype(np.float32)
+# Real fur gathers into locks: the tips of neighbours lean towards one another
+lead = rng.choice(len(fp), len(fp) // 15, replace=False); _, near2 = cKDTree(np.concatenate([fp[lead], fn[lead] * .03], 1)).query(np.concatenate([fp, fn * .03], 1)); lock = fp[lead][near2] - fp; lock -= (lock * fn).sum(1, keepdims=True) * fn
 
 def pack(p, n):
     m, w = coat(p, n); bi, bw = weights(p); return bi, np.round(bw * 255).astype(np.uint8), np.stack([m, w, ao(p, n), rng.random(len(p))], -1).clip(0, 1)
@@ -180,5 +187,5 @@ def add(name, a):
     info["parts"][name] = [len(out), int(a.size), a.dtype.name, int(a.shape[1]) if a.ndim > 1 else 1]; out += a.tobytes()
 q16 = lambda p: np.round(p * 16000).astype(np.int16); pad = lambda a: np.concatenate([a, np.zeros((len(a), 1), a.dtype)], 1); n8 = lambda v: pad(np.round(v * 127).astype(np.int8))
 add("pos", pad(q16(vert))); add("nor", n8(nor)); add("bi", bi); add("bw", bw); add("ma", np.round(ma * 255).astype(np.uint8)); add("ix", face.astype(np.uint32).reshape(-1))
-fpp = pad(q16(fp)); fpp[:, 3] = np.round(length * 16000); add("fpos", fpp); add("fnor", n8(fn)); add("fdir", n8(fdir)); add("fbi", fbi); add("fbw", fbw); add("fma", np.round(fma * 255).astype(np.uint8))
+fpp = pad(q16(fp)); fpp[:, 3] = np.round(length * 16000); add("fpos", fpp); add("fnor", n8(fn)); add("fdir", n8(fdir)); add("flock", n8(np.clip(lock / .05, -1, 1))); add("fbi", fbi); add("fbw", fbw); add("fma", np.round(fma * 255).astype(np.uint8))
 open("sketches/leopard3d/leopard.bin", "wb").write(out); json.dump(info, open("sketches/leopard3d/leopard.json", "w")); print(len(vert), "vertices", len(face), "faces", len(fp), "hairs", round(len(out) / 1e6, 2), "MB")

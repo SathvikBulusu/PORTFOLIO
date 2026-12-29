@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The work at Moneyview, AT23</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0F1C19;--ink:#F1EDE1;--soft:#B9C4B8;--line:#31453E;--gold:#F0D9A0;--edge:max(4.4vw,20px)}
+html{scroll-padding-top:12vh}html.smooth{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:'Hanken Grotesk',sans-serif;font-size:clamp(1.06rem,1.2vw,1.22rem);line-height:1.6;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:'Newsreader',serif;font-weight:400;letter-spacing:-.022em;line-height:1.05;text-wrap:balance}
+a{color:inherit}a:focus-visible{outline:2px solid var(--gold);outline-offset:5px}
+.top{position:relative;min-height:86svh;display:flex;flex-direction:column;justify-content:flex-end;padding:26px var(--edge) 7vh;background:linear-gradient(180deg,rgba(15,28,25,.38),rgba(15,28,25,0) 30%,rgba(15,28,25,.18) 55%,var(--bg) 100%),url(./assets/forest.jpg) 62% 40%/cover}
+.name{position:absolute;top:26px;left:var(--edge);line-height:1.15;text-decoration:none}
+.name b{display:block;font-family:'Newsreader',serif;font-weight:400;font-size:1.6rem;letter-spacing:-.02em}.name span{font-size:1rem}
+.top h1{font-size:clamp(2.7rem,6.2vw,6.8rem);max-width:12ch}
+.top p{margin-top:1.1em;max-width:46ch;text-wrap:pretty}
+.page{display:grid;grid-template-columns:minmax(190px,22vw) minmax(0,1fr);gap:clamp(30px,6vw,110px);padding:8vh var(--edge) 0}
+aside{position:sticky;top:12vh;align-self:start}
+aside ul{list-style:none}
+aside a{display:block;padding:.34em 0;text-decoration:none;color:var(--soft);transition:color .3s,transform .5s cubic-bezier(.16,1,.3,1)}
+aside a:hover,aside a.now{color:var(--ink)}aside a.now{transform:translateX(8px)}
+.back{display:inline-block;margin-top:1.6em!important;color:var(--gold)!important;text-decoration:underline!important;text-underline-offset:6px;text-decoration-thickness:1px!important}
+article{padding-bottom:17vh;max-width:820px}
+article h2{font-size:clamp(2.2rem,4.2vw,4.4rem)}
+article .won{margin-top:.55em;font-family:'Newsreader',serif;font-size:clamp(1.35rem,2vw,2rem);line-height:1.25;color:var(--gold);letter-spacing:-.012em}
+article h3{font-size:clamp(1.35rem,1.75vw,1.75rem);margin:2em 0 .55em}
+article p{max-width:62ch;text-wrap:pretty}article p+p{margin-top:.9em}
+/* The path one piece of work takes */
+.path{list-style:none;display:flex;margin-top:2.6em;position:relative}
+.path li{flex:1;padding:26px 18px 0 0;position:relative;font-size:1rem;line-height:1.42;color:var(--soft)}
+.path li::before{content:"";position:absolute;left:0;right:0;top:6px;height:1px;background:var(--line)}
+.path li:last-child::before{display:none}
+.path li::after{content:"";position:absolute;left:0;top:0;width:13px;height:13px;border-radius:50%;background:var(--bg);border:1.5px solid var(--gold)}
+.path li:last-child::after{background:var(--gold)}
+.path b{display:block;font-weight:500;color:var(--ink)}
+footer{border-top:1px solid var(--line);margin:0 var(--edge);padding:5vh 0 9vh;display:flex;gap:34px;flex-wrap:wrap}
+footer a{text-underline-offset:6px;text-decoration-thickness:1px}
+@media(max-width:820px){.page{display:block;padding-top:4vh}aside{position:static;padding-bottom:9vh}.path{display:block}.path li{padding:0 0 20px 30px}.path li::before{left:6px;right:auto;top:4px;bottom:-4px;width:1px;height:auto}.path li::after{top:4px}.top{min-height:0;padding-top:58vw;background:linear-gradient(180deg,rgba(15,28,25,.35),rgba(15,28,25,0) 14vw,rgba(15,28,25,0) 42vw,var(--bg) 66vw),url(./assets/forest.jpg) 62% 0/auto 68vw no-repeat}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><a class="name" href="./journey.html"><b>AT23</b><span>Sathvik Bulusu</span></a>
+<h1>What I built in the forest</h1><p>Musu gave you the short version. This is the longer one, from me. I joined Moneyview’s Consumer Insights team as an applied AI intern in September 2025 and stayed until June 2026. I spent the first two months learning how the research was done by hand. Then I started to build.</p></header>
+<div class="page">
+<aside><nav aria-label="Projects"><ul>
+<li><a href="#research">AI research platform</a></li><li><a href="#voice">Voice agents</a></li><li><a href="#transcripts">Call transcripts</a></li><li><a href="#cohorts">Cohort splitter</a></li><li><a href="#groups">Focus groups</a></li><li><a href="#dashboards">Dashboards</a></li></ul>
+<a class="back" href="./journey.html#research">Back to the walk</a></nav></aside>
+<main>
+<article id="research"><h2>AI research platform</h2><p class="won">Six researchers use it every day.</p>
+<h3>The problem</h3><p>One study means 300 to 500 people answering 15 to 20 open questions. Someone has to read every answer and decide what it is about. The team did this by hand for days, or with a script that could handle one column, or by pasting answers into a chatbot and hoping the results matched.</p>
+<ol class="path"><li><b>A spreadsheet goes in</b>Every open question, untouched</li><li><b>The team sets the topics</b>With a few examples of each</li><li><b>AI reads in batches</b>It can only pick from that list</li><li><b>Clean results come out</b>Ready for charts and reports</li></ol>
+<h3>What I built</h3><p>A full product the team can run without me. It works with more than one AI provider, keeps every project, tracks what each run costs and logs what happened. The key choice was to make the model pick from the team’s own list of topics. It cannot invent a new label halfway through.</p>
+<h3>What I learned</h3><p>My early version did its work inside the browser, which only lets six requests through at a time. One large run took nine and a half hours. I moved the work to a server and told the model to spend less time thinking about simple choices. The same data then took eight minutes.</p></article>
+
+<article id="voice"><h2>Voice agents</h2><p class="won">More than 45,000 calls so far.</p>
+<h3>The problem</h3><p>To learn why people stay or leave, you have to talk to them. The team could not phone every customer.</p>
+<ol class="path"><li><b>The agent calls</b>And says why it is calling</li><li><b>A real conversation</b>It listens and follows up</li><li><b>The reason is written down</b>In the same form each time</li><li><b>The team sees the pattern</b>On a live dashboard</li></ol>
+<h3>What I built</h3><p>I designed and tuned the conversations for two studies. One was about keeping customers, the other about people who dropped off partway. I also built the step that pulls the reasons out of each call, and the dashboards that show them.</p>
+<h3>What I learned</h3><p>Speech breaks AI in ways that typing does not. People pause, change their minds and talk over the question. I wanted to work where the input is messy.</p></article>
+
+<article id="transcripts"><h2>Call transcripts</h2><p class="won">One shared list the support team works from.</p>
+<h3>The problem</h3><p>An internal tool read support calls and named the issue in each one. It would file one call under “network issue” and the next under “network issues”. The same problem was split into many small ones, so nobody could see how big it was.</p>
+<ol class="path"><li><b>A call is written out</b>Messy, as people speak</li><li><b>AI compares it with examples</b>Of each known problem</li><li><b>One label is chosen</b>From one fixed list</li><li><b>The count is right</b>And feeds the dashboard</li></ol>
+<h3>What I built</h3><p>I rebuilt how the tool asks its questions. It now sees clear examples and has to answer in a fixed format, so the same problem always gets the same name.</p>
+<h3>What I learned</h3><p>People relied on this tool every day. Fixing it was worth more than shipping something new beside it.</p></article>
+
+<article id="cohorts"><h2>Cohort splitter</h2><p class="won">25 minutes became 20 seconds.</p>
+<h3>The problem</h3><p>Before any study could start, a researcher had to pick the right groups of customers. The logic was the same each time and the data was new, so they rebuilt it by hand.</p>
+<ol class="path"><li><b>Set the choices once</b>Who belongs in each group</li><li><b>Run it</b>On the latest data</li><li><b>Groups come back</b>Ready to contact</li></ol>
+<h3>What I built</h3><p>A tool that does the whole step. The researcher sets the rules once and runs it whenever a study begins.</p>
+<h3>What I learned</h3><p>I kept seeing the same delay in every project. When a problem repeats like that, it deserves one proper fix.</p></article>
+
+<article id="groups"><h2>Focus groups</h2><p class="won">Every discussion in one place.</p>
+<h3>The problem</h3><p>The team had run many group discussions, and each one lived in its own file. Nobody could compare two studies or look back at what people said before.</p>
+<h3>What I built</h3><p>A dashboard that brings every discussion together, so the team can compare studies and see how far each one has come.</p>
+<h3>What I learned</h3><p>Good research was getting lost after one report. I wanted it to keep adding up.</p></article>
+
+<article id="dashboards"><h2>Dashboards</h2><p class="won">They helped decide where to hire and who to speak to.</p>
+<h3>Customer support</h3><p>Leaders had no single view of what customers needed help with. This one sorts support tickets with AI and shows how each problem moves from month to month. The head of customer support used it when making a regional hiring decision.</p>
+<h3>Income groups</h3><p>Senior researchers rebuilt the same income groups for every study. This one keeps them up to date across every Moneyview product.</p>
+<h3>Women’s lending</h3><p>There was no clear view of how different groups repay. This one made it visible, and it helped shift campaigns towards lending for women.</p>
+<h3>What I learned</h3><p>A dashboard only matters if someone acts on it. I build for the decision first, and the chart comes after.</p></article>
+</main></div>
+<footer><a class="back2" href="./journey.html#research">Back to the walk</a><a href="./journey.html#mirror-story">See what came next: Mirror</a><a href="./journey.html#contact">Say hello</a></footer>
+<script>
+const links=[...document.querySelectorAll("aside li a")],back=document.querySelectorAll(".back,.back2"),set=id=>{links.forEach(a=>a.classList.toggle("now",a.hash==="#"+id));back.forEach(b=>b.href="./journey.html#"+id)};
+const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&set(e.target.id)),{rootMargin:"-30% 0px -60% 0px"});document.querySelectorAll("article").forEach(a=>io.observe(a));set((location.hash||"#research").slice(1));addEventListener("load",()=>setTimeout(()=>document.documentElement.classList.add("smooth"),400));
+</script>
+</body>
+</html>

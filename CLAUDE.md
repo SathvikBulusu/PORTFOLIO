@@ -43,6 +43,20 @@ The app is a single-page portfolio with a scroll-based layout. All sections are 
 | `components/PrimaDiagram.jsx` | Pure SVG architecture diagram for the PRIMA product |
 | `components/Footer.jsx` | Footer with contact links |
 
+### Sketch of the next design
+
+`sketches/` holds standalone pages for the next version of the site. They run on the dev server (`/sketches/journey.html`) and are not part of the production build.
+
+| File | Role |
+|------|------|
+| `sketches/journey.html`, `journey.js` | The walk: Musu the snow leopard tells the story on scroll. `?test` exposes `window.J` for checks |
+| `sketches/work.html`, `jobs.js` | Longer project page, and the short project list both pages use |
+| `sketches/leopard3d/leopard.js`, `life.js` | The leopard's body, fur and poses; ears, eyes, breathing and other small movements |
+| `sketches/leopard3d/world.js`, `glass.js` | Mountains, forest and lake; the moving pane of ice, glow and automatic quality |
+| `sketches/tools/sculpt_leopard.py` | Generates `leopard.bin` and `leopard.json` |
+
+Musu must never stop in mid-air: `follow()` in `journey.js` always picks a bank. After movement changes, stop the scroll at several points across the leap, from both sides.
+
 ### Key patterns
 
 **Theme:** getting to the root of things (games, tech, business, good products). The front page opens on a question, not a name, and gives away little about work; his name stays small in the corner.
