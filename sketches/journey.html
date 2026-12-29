@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Sketch 3: AT23</title>
+<title>AT23, told by Musu</title>
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500&family=Newsreader:opsz,wght@6..72,300;6..72,400;6..72,700&display=swap" rel="stylesheet">
@@ -10,60 +10,83 @@
 *{margin:0;padding:0;box-sizing:border-box}
 :root{--ink:#15191C;--edge:max(6vw,28px)}
 body{background:#DDE3E4;color:var(--ink);font-family:'Hanken Grotesk',sans-serif;overflow-x:hidden;font-size:clamp(1.02rem,1.2vw,1.2rem);line-height:1.5}
-h1,h2,.serif{font-family:'Newsreader',serif;font-weight:400;letter-spacing:-.022em;line-height:1.04;text-wrap:balance}
+h1,h2,h3,.serif{font-family:'Newsreader',serif;font-weight:400;letter-spacing:-.022em;line-height:1.04;text-wrap:balance}
 #walk{position:relative}
-#view{position:fixed;inset:0;width:100%;height:100vh;height:100svh;overflow:hidden}
-#gl{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity 1.2s ease}
+#view{position:fixed;inset:0;width:100%;height:100vh;height:100svh;overflow:hidden;touch-action:pan-y}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity 1.2s ease;cursor:grab}
 .ready #gl{opacity:1}
-.name{position:absolute;top:28px;left:var(--edge);font-size:1.5rem;line-height:1;z-index:3}
-/* Words live in the left half only. The right half belongs to the leopard. */
+.drag,.drag *{cursor:grabbing!important;user-select:none;-webkit-user-select:none}
+.name{position:absolute;top:26px;left:var(--edge);z-index:3;line-height:1.15;pointer-events:none}
+.name b{display:block;font-family:'Newsreader',serif;font-weight:400;font-size:1.6rem;letter-spacing:-.02em}
+.name span{font-size:1rem}
+.words{transition:opacity .5s ease}
+.drag .words{opacity:.12}
+/* Words live in the left half only. The right half belongs to Musu. */
+.say,.words{pointer-events:none}
+.say a,.words a,.say h2,.say p{pointer-events:auto}
 .say{position:absolute;left:var(--edge);width:min(40vw,560px);top:50%;opacity:0;visibility:hidden;will-change:transform,opacity}
 .say>div{transform:translateY(-50%)}
 .say h2{font-size:clamp(2.3rem,4.7vw,4.9rem)}
-.say p{margin-top:22px;max-width:34ch;text-wrap:pretty}
-.say h2.long{font-size:clamp(2.1rem,3.9vw,4.1rem);max-width:9.5em}
-/* The wheel */
+.say p{margin-top:22px;max-width:36ch;text-wrap:pretty}
+#hello{top:auto;transform:none}
+#hello p{margin:0;font-family:'Newsreader',serif;font-size:clamp(1.5rem,2.35vw,2.5rem);line-height:1.2;letter-spacing:-.015em;max-width:none}
+#hint{position:absolute;left:var(--edge);bottom:34px;opacity:0;font-size:1rem}
 #wheel{position:absolute;inset:0;opacity:0;visibility:hidden}
-#wheel .n{position:absolute;left:0;top:0;transform-origin:0 50%;white-space:nowrap;font-size:clamp(2rem,4.2vw,4.4rem);line-height:1;will-change:transform,opacity}
-#wheel .d{position:absolute;left:0;top:0;width:min(30vw,380px);opacity:0;will-change:transform,opacity}
-/* Mirror */
+#wheel .n{position:absolute;left:0;top:0;transform-origin:0 50%;white-space:nowrap;font-size:clamp(2rem,3.9vw,4.1rem);line-height:1;will-change:transform,opacity}
+#wheel .d{position:absolute;left:0;top:0;width:min(31vw,430px);opacity:0;will-change:transform,opacity;text-wrap:pretty}
+/* Mirror: the word locks with its reflection, rises, and the dots act out what it does */
 #mirror{position:absolute;left:var(--edge);top:0;width:42vw;height:100%;opacity:0;visibility:hidden}
-#mirror .w{position:absolute;left:0;font-size:clamp(4rem,10.4vw,11rem);line-height:1;white-space:nowrap;will-change:transform}
-#mirror p{position:absolute;max-width:32ch}
-/* What I love: a cylinder of words under the shape the dots make */
+#mirror .w{position:absolute;left:0;font-size:clamp(4rem,10.4vw,11rem);line-height:1;white-space:nowrap;transform-origin:0 80%;will-change:transform}
+#mirror .intro,#mirror .f{position:absolute;opacity:0;will-change:transform,opacity}
+#mirror .intro{max-width:36ch}
+#mirror .f{max-width:min(38vw,500px)}
+#mirror .f h3{font-size:clamp(1.7rem,2.7vw,2.9rem)}
+#mirror .f p{margin-top:12px;max-width:38ch;text-wrap:pretty}
+#mirror i{position:absolute;font-style:normal;font-size:1rem;opacity:0;transform:translateX(-50%);white-space:nowrap}
+.go{display:inline-block;font-size:1.3em;color:inherit;font-weight:500;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px;pointer-events:auto}
+.go:hover,.go:focus-visible{text-decoration-thickness:3px}
+#mirror>.go{position:absolute;opacity:0}
 #love{position:absolute;left:var(--edge);top:0;width:40vw;height:100%;opacity:0;visibility:hidden}
 #love .c{position:absolute;left:0;top:76%;transform-style:preserve-3d}
 #love .c span{position:absolute;left:0;top:0;white-space:nowrap;font-size:clamp(2.1rem,4.4vw,4.6rem);line-height:1;backface-visibility:hidden;will-change:transform,opacity}
-#end ul{list-style:none;margin-top:4.5vh;max-width:440px}
-#end a{display:flex;justify-content:space-between;align-items:baseline;gap:24px;padding:14px 0;color:inherit;text-decoration:none;border-top:1px solid rgba(243,240,231,.28)}
-#end li:last-child a{border-bottom:1px solid rgba(243,240,231,.28)}
-#end b{font-family:'Newsreader',serif;font-weight:400;font-size:clamp(1.5rem,2vw,2rem);line-height:1.1;transition:transform .5s cubic-bezier(.16,1,.3,1)}
-#end a span{font-size:1rem;opacity:.8}
-#end a:hover b,#end a:focus-visible b{transform:translateX(10px)}
-#end a:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+#end{width:min(46vw,680px)}
+#end h2{font-size:clamp(2.6rem,5.6vw,6rem)}
+#end ul{list-style:none;margin-top:4.6vh}
+#end a{display:inline-flex;align-items:baseline;gap:18px;padding:7px 0;color:inherit;text-decoration:none;transition:transform .6s cubic-bezier(.16,1,.3,1),opacity .4s ease}
+#end b{font-family:'Newsreader',serif;font-weight:400;font-size:clamp(1.8rem,2.9vw,3.1rem);line-height:1.12;letter-spacing:-.02em}
+#end a span{font-size:1rem;opacity:.75}
+#end ul:hover a:not(:hover){opacity:.45}
+#end a:hover,#end a:focus-visible{transform:translateX(14px)}
+a:focus-visible{outline:2px solid currentColor;outline-offset:6px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media(max-width:760px){:root{--edge:24px}.name{top:24px}.say{width:calc(100vw - 48px);top:28%}#end{top:32%}.say h2{font-size:2.35rem}.say p{margin-top:14px}#wheel .d{width:calc(100vw - 80px)}#mirror,#love{width:calc(100vw - 48px)}#mirror .w{font-size:5.4rem}#love .c{top:43%}#end ul{margin-top:2.6vh}#end a{padding:9px 0}}
+@media(max-width:760px){:root{--edge:24px}.name{top:20px}.say{width:calc(100vw - 48px);top:29%}.say h2{font-size:2.35rem}.say p{margin-top:14px}#hello p{font-size:1.5rem}#wheel .n{font-size:1.9rem}#wheel .d{width:calc(100vw - 76px)}#mirror,#love{width:calc(100vw - 48px)}#mirror .w{font-size:5.4rem}#mirror .f{max-width:none}#mirror .f h3{font-size:1.6rem}#mirror .f p{margin-top:6px}#love .c{top:43%}#end{top:31%;width:calc(100vw - 48px)}#end h2{font-size:2.6rem}#end ul{margin-top:2vh}#end a{padding:5px 0}#end b{font-size:1.75rem}#hint{bottom:22px}}
 </style>
 </head>
 <body>
-<div id="walk"><div id="view">
+<div id="walk"><main id="view">
   <canvas id="gl" aria-hidden="true"></canvas>
-  <div class="name serif">AT23</div>
-  <h1 class="sr">Why?</h1>
-  <div class="say" data-at="1.55 2.75"><div><h2>I watch before I move.</h2><p>Every good thing I’ve made started with a question and a lot of looking.</p></div></div>
-  <div class="say" data-at="4.35 5.35"><div><h2>Then I followed real people.</h2><p>At Moneyview, I built AI tools that turn what customers say into something a team can use.</p></div></div>
+  <div class="name"><b>AT23</b><span>Sathvik Bulusu</span></div>
+  <div class="words">
+  <h1 class="sr">Hello, I am Musu.</h1>
+  <div class="say" id="hello" data-at="-1 0.85"><p>Let me tell you about my friend.</p></div>
+  <p id="hint"></p>
+  <div class="say" data-at="1.55 2.9"><div><h2>We watch before we move.</h2><p>I sit up high and study everything before I take a step. My friend treats a problem the same way, and keeps asking why until the real reason shows.</p></div></div>
+  <div class="say" data-at="4.95 6.05"><div><h2>Then my friend walked into the noise.</h2><p>At Moneyview, customers were talking all day long. My friend built AI tools that listen, and turn what people say into something a team can act on.</p></div></div>
   <div id="wheel"></div>
-  <div id="mirror"><h2 class="w">Mirror</h2><p>A consumer intelligence platform. Still taking shape, and clearer every day.</p></div>
-  <div class="say" data-at="12.5 13.45"><div><h2 class="long">Everything I love taught me how things should feel.</h2></div></div>
+  <div class="say" data-at="12.4 13.4"><div><h2>Every path led to one question.</h2><p>What do people really mean when they tell you something? My friend is building an answer.</p></div></div>
+  <section id="mirror" aria-label="Mirror"><h2 class="w">Mirror</h2><p class="intro">The big one. A consumer intelligence platform that shows a company who its customers truly are, in their own words. My friend is still building it.</p><a class="go" href="https://prima23.vercel.app" target="_blank" rel="noopener">Open Mirror</a></section>
+  <div class="say" data-at="21.0 22.75"><div><h2>When the gap is wide, we jump.</h2><p>I can leap about six times my own length. My friend takes a product from the first question to the finished thing, tech or not.</p></div></div>
+  <div class="say" data-at="23.1 24.15"><div><h2>Everything my friend loves ends up in the work.</h2></div></div>
   <div id="love"><div class="c"></div></div>
-  <div class="say" data-at="18.2 19.35"><div><h2>I build products end to end. Tech or not.</h2></div></div>
-  <div class="say" id="end" data-at="19.75 99"><div><h2>Come find me.</h2><ul>
+  <div class="say" data-at="28.25 29.4"><div><h2>The walk has only just begun.</h2><p>I am most awake at dawn and dusk. For my friend, this is dawn.</p></div></div>
+  <div class="say" id="end" data-at="29.9 99"><div><h2>That’s my friend. Go say hello.</h2><ul>
     <li><a href="/resume.pdf" target="_blank" rel="noopener"><b>Resume</b><span>One page</span></a></li>
     <li><a href="https://www.linkedin.com/in/bulusu-sathvik/" target="_blank" rel="noopener"><b>LinkedIn</b><span>bulusu-sathvik</span></a></li>
     <li><a href="https://github.com/SathvikBulusu" target="_blank" rel="noopener"><b>GitHub</b><span>SathvikBulusu</span></a></li>
-    <li><a href="mailto:bulususathvik7890@gmail.com"><b>Email</b><span>Say hello</span></a></li>
+    <li><a href="mailto:bulususathvik7890@gmail.com"><b>Email</b><span>Musu will pass it on</span></a></li>
   </ul></div></div>
-</div></div>
+  </div>
+</main></div>
 <script type="module" src="./journey.js"></script>
 </body>
 </html>
