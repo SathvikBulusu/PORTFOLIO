@@ -1,5 +1,5 @@
-/* The last step of every frame: the scene, a little glow, and one pane of clear ice that holds the words.
-   The scene is drawn into a texture first, so the ice can bend and blur what is really behind it. */
+/* The last step of every frame: the scene, a little glow, and calm air behind the words.
+   The scene is drawn into a texture first, so the air can soften and bend what is really behind it. */
 import * as THREE from "three";
 const V = "varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}", END = "\n#include <colorspace_fragment>\n}";
 export function makeGlass(R) {
@@ -8,22 +8,19 @@ export function makeGlass(R) {
   const mk = f => new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { t: { value: null }, h: { value: new THREE.Vector2() }, k: { value: 1 } }, vertexShader: V, fragmentShader: f });
   const down = mk("uniform sampler2D t;uniform vec2 h;uniform float k;varying vec2 u;vec4 s(vec2 p){return min(texture2D(t,clamp(p,vec2(0.),vec2(1.))*k),vec4(6.));}void main(){gl_FragColor=(s(u)*4.+s(u+h)+s(u-h)+s(u+vec2(h.x,-h.y))+s(u-vec2(h.x,-h.y)))/8.;}");
   const lift = mk("uniform sampler2D t;uniform vec2 h;varying vec2 u;void main(){vec4 c=texture2D(t,u+vec2(-h.x*2.,0.))+texture2D(t,u+vec2(h.x*2.,0.))+texture2D(t,u+vec2(0.,h.y*2.))+texture2D(t,u-vec2(0.,h.y*2.));c+=(texture2D(t,u+h)+texture2D(t,u-h)+texture2D(t,u+vec2(h.x,-h.y))+texture2D(t,u-vec2(h.x,-h.y)))*2.;gl_FragColor=c/12.;}");
-  const U = { t: { value: main.texture }, b: { value: up[1].texture }, k: { value: 1 }, res: { value: new THREE.Vector2() }, pane: { value: new THREE.Vector4(0, 0, 10, 10) }, o: { value: 0 }, bar: { value: new THREE.Vector4(0, 0, 10, 10) }, bo: { value: 0 }, tint: { value: new THREE.Color() }, tk: { value: 0.6 }, key: { value: new THREE.Color() }, lit: { value: new THREE.Vector2(0.6, -0.8) }, mir: { value: 0 }, ax: { value: 0.47 }, soft: { value: 0 }, softC: { value: new THREE.Color() }, tall: { value: 0 }, mist: { value: 0 }, mistC: { value: new THREE.Color() }, time: { value: 0 }, sheen: { value: 0 } };
-  const last = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: U, vertexShader: V, fragmentShader: `uniform sampler2D t,b;uniform float k,o,tk,mir,ax,soft,tall,mist,time,sheen;uniform vec2 res,lit;uniform vec4 pane,bar;uniform float bo;uniform vec3 tint,key,softC,mistC;varying vec2 u;
+  const U = { t: { value: main.texture }, b: { value: up[1].texture }, k: { value: 1 }, res: { value: new THREE.Vector2() }, pane: { value: new THREE.Vector4(0, 0, 10, 10) }, o: { value: 0 }, bar: { value: new THREE.Vector2(80, 0) }, tint: { value: new THREE.Color() }, tk: { value: 0.6 }, soft: { value: 0 }, softC: { value: new THREE.Color() }, tall: { value: 0 }, mist: { value: 0 }, mistC: { value: new THREE.Color() }, time: { value: 0 }, rip: { value: 0 }, topK: { value: 0.5 }, feather: { value: new THREE.Vector2(90, 150) } };
+  const last = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: U, vertexShader: V, fragmentShader: `uniform sampler2D t,b;uniform float k,o,tk,topK,soft,tall,mist,time,rip;uniform vec2 res,feather,bar;uniform vec4 pane;uniform vec3 tint,softC,mistC;varying vec2 u;
 float hs(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 vec3 S(vec2 p){return texture2D(t,clamp(p,vec2(.001),vec2(.999))*k).rgb;}vec3 B(vec2 p){return texture2D(b,clamp(p,vec2(.002),vec2(.998))).rgb;}
-vec3 ice(vec3 c,vec2 u,vec4 pane,float o,float mir,float sheen){if(o>.003){vec2 p=vec2(u.x,1.-u.y)*res,hf=pane.zw*.5,q=p-pane.xy-hf;float rad=min(26.,min(hf.x,hf.y));vec2 a=abs(q)-hf+rad;float d=length(max(a,0.))+min(max(a.x,a.y),0.)-rad;
-  vec2 g2=abs(q-vec2(0.,16.))-hf+rad;float d2=length(max(g2,0.))+min(max(g2.x,g2.y),0.)-rad;c*=1.-o*.26*exp(-max(d2,0.)*.034)*smoothstep(-1.,1.,d);
-  if(d<1.5){vec2 n=(a.x>0.&&a.y>0.)?normalize(a)*sign(q):(a.x>a.y?vec2(sign(q.x),0.):vec2(0.,sign(q.y)));float bev=1.-smoothstep(0.,24.,-d),be=bev*bev;vec2 of=-n*be*46./res;of.y=-of.y;
-   vec3 cl=vec3(S(u+of*.86).r,S(u+of).g,S(u+of*1.16).b),g=mix(B(u+of*.5),cl,be*.80);
-   if(mir>.001){vec2 r=vec2(ax*2.-u.x+sin(u.y*42.+time*1.1)*.0011*(1.+3.*(1.-u.y)),u.y);if(tall>.5)r=vec2(u.x+sin(u.y*60.+time*1.1)*.002,.97-u.y);g=mix(g,S(r+of)*vec3(.93,.98,1.)*.96,mir*(1.-be));}
-   g=mix(g,tint,tk*(1.-.72*be)*(1.-.86*mir));
-   float l=dot(n,lit),ed=1.-smoothstep(0.,1.5,abs(d+1.1));g+=key*(ed*(.13+.85*pow(max(l,0.),1.6)+.32*pow(max(-l,0.),2.))+be*.16*max(l,0.));
-   float bd=(q.x+q.y*.55)/pane.z-sheen;g+=key*(exp(-bd*bd*46.)*.050+exp(-pow(bd-.17,2.)*900.)*.030);
-   c=mix(c,g,smoothstep(.8,-.8,d)*o);}}return c;}
+/* Calm air. Around the words the scene falls out of focus and settles a little lighter or darker. It has no edge:
+   it fades out over a long way, and on the left it runs off the screen. The top of the screen gets a breath of it for
+   the name and menu. While words arrive it ripples like water. */
+vec3 calm(vec3 c,vec2 u){vec2 p=vec2(u.x,1.-u.y)*res,hf=pane.zw*.5,q=p-pane.xy-hf;q.x=tall>.5?0.:max(q.x,0.);
+  vec2 e=max(abs(q)-hf+feather*vec2(.55,.25),0.)/feather;float m=o/pow(1.+dot(e,e)*.62,2.6),y=p.y/bar.x,top=exp(-y*y*y)*bar.y;m=1.-(1.-m)*(1.-top);if(m<.004)return c;
+  vec2 of=vec2(sin(p.y*.040+time*1.5)+.5*sin(p.y*.091-time*2.1),cos(p.x*.034+time*1.2))*rip*m*9./res;
+  vec3 g=S(u+of);g+=max(B(u)-.82,0.)*.55;return mix(g,mix(B(u+of),tint,max(tk,top*topK)),m);}
 void main(){vec3 c=S(u),bl=B(u);c+=max(bl-.82,0.)*.55;
- float m=soft*(1.-smoothstep(.22,.60,mix(u.x,1.-u.y,tall)));c=mix(c,mix(bl,softC,.50),m);
- c=ice(c,u,pane,o,mir,sheen);c=ice(c,u,bar,bo,0.,sheen-.6);
+ c=calm(c,u);float m=soft*(1.-smoothstep(.22,.60,mix(u.x,1.-u.y,tall)));c=mix(c,mix(bl,softC,.50),m);
 c=mix(c,mistC,mist);vec2 v=u-.5;c*=1.-dot(v,v)*.22;c+=(hs(gl_FragCoord.xy+fract(time)*7.)-.5)*(.010*c+.0006);gl_FragColor=vec4(max(c,0.),1.);${END}` });
   let w = 4, h = 4; const pass = (mat, src, sw, sh2, dst, k = 1) => { mesh.material = mat; mat.uniforms.t.value = src.texture; mat.uniforms.h.value.set(0.5 / sw, 0.5 / sh2).multiplyScalar(mat === down ? 2 : 1); mat.uniforms.k.value = k; R.setRenderTarget(dst); R.render(sc, cam); };
   return {

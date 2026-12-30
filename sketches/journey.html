@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,700&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-:root{--edge:max(4.4vw,24px);--pad:clamp(26px,2.7vw,46px)}
-body{background:#DDE3E4;color:#12171A;font-family:'Hanken Grotesk',sans-serif;overflow-x:hidden;font-size:clamp(1.05rem,1.22vw,1.25rem);line-height:1.5;-webkit-font-smoothing:antialiased;transition:color .35s ease}
+:root{--edge:max(4.4vw,24px);--pad:0px}
+body{background:#DDE3E4;color:#12171A;font-family:'Hanken Grotesk',sans-serif;overflow-x:hidden;font-size:clamp(1.02rem,1.16vw,1.3rem);line-height:1.52;-webkit-font-smoothing:antialiased;transition:color .35s ease}
 h1,h2,h3,.serif{font-family:'Newsreader',serif;font-weight:400;letter-spacing:-.022em;line-height:1.06;text-wrap:balance}
 #walk{position:relative}
 #view{position:fixed;inset:0;width:100%;height:100vh;height:100svh;overflow:hidden;touch-action:pan-y}
@@ -17,58 +17,58 @@ h1,h2,h3,.serif{font-family:'Newsreader',serif;font-weight:400;letter-spacing:-.
 .ready #gl{opacity:1}
 .drag,.drag *{cursor:grabbing!important;user-select:none;-webkit-user-select:none}
 header{position:absolute;top:26px;left:var(--edge);right:var(--edge);z-index:3;display:flex;justify-content:space-between;align-items:flex-start;line-height:1.15;pointer-events:none}
-header div{transition:color .5s}header b{display:block;font-family:'Newsreader',serif;font-weight:400;font-size:1.6rem;letter-spacing:-.02em}
+header b{display:block;font-family:'Newsreader',serif;font-weight:400;font-size:1.6rem;letter-spacing:-.02em}
 header span,nav a{font-size:1rem}
 nav{display:flex;gap:28px;padding-top:7px}
 nav a{color:inherit;text-decoration:none;pointer-events:auto;padding:4px 0;font-weight:500;background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .45s cubic-bezier(.16,1,.3,1)}
 nav a:hover,nav a:focus-visible{background-size:100% 1px}
 .words{transition:opacity .5s ease;pointer-events:none}
 .drag .words{opacity:.12}
-/* Words sit on the ice, on the left. The right half belongs to Musu. */
+/* Words sit in the scene itself, on one left edge under the name. The rest belongs to the leopard. */
 .say{position:absolute;left:0;top:0;opacity:0;visibility:hidden}
 .say>*,.in>*{will-change:transform,opacity}
-.say h2{font-size:clamp(2.1rem,3.7vw,4.1rem)}
+.say h2{font-size:clamp(2rem,3.15vw,3.7rem)}
 .say p{margin-top:.95em;max-width:39ch;text-wrap:pretty}
 #hello{left:var(--edge)}
 #hello .big{font-family:'Newsreader',serif;font-weight:700;letter-spacing:0;line-height:.92;white-space:nowrap;margin:0;max-width:none}
 #hello p+p{font-family:'Newsreader',serif;font-size:clamp(1.5rem,2.3vw,2.5rem);line-height:1.2;letter-spacing:-.015em;max-width:17em;text-wrap:balance;margin-top:.7em}
 #hint{position:absolute;left:var(--edge);bottom:30px;opacity:0;font-size:1rem}
 #jobs,#mirror{position:absolute;inset:0;opacity:0;visibility:hidden}
-#jobs h3{position:absolute;left:0;top:0;transform-origin:0 50%;white-space:nowrap;font-size:clamp(1.9rem,3.1vw,3.5rem);line-height:1;will-change:transform,opacity}
+#jobs h3{position:absolute;left:0;top:0;transform-origin:0 50%;white-space:nowrap;font-size:clamp(1.8rem,2.7vw,3.2rem);line-height:1;will-change:transform,opacity}
 .in{position:absolute;left:0;top:0;opacity:0}
 .in p{text-wrap:pretty}
-.in .won{margin-top:.7em;font-family:'Newsreader',serif;font-size:1.36em;line-height:1.22;letter-spacing:-.012em}
+.in .won{text-wrap:balance;margin-top:.7em;font-family:'Newsreader',serif;font-size:1.36em;line-height:1.22;letter-spacing:-.012em}
 .go{display:inline-block;color:inherit;font-weight:500;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px;pointer-events:auto;transition:text-underline-offset .35s cubic-bezier(.16,1,.3,1)}
 .in .go{margin-top:1em}
 .go:hover,.go:focus-visible{text-underline-offset:10px}
 #mirror .w{position:absolute;left:0;top:0;line-height:1;white-space:nowrap;transform-origin:0 80%;will-change:transform}
 #mirror .intro,#mirror .f{position:absolute;left:0;top:0;opacity:0;will-change:transform,opacity;text-wrap:pretty}
-#mirror .f h3{font-size:clamp(1.6rem,2.4vw,2.7rem)}
+#mirror .f h3{font-size:clamp(1.5rem,2.05vw,2.4rem)}
 #mirror .f p{margin-top:10px;max-width:40ch}
 #mirror i{position:absolute;left:0;top:0;font-style:normal;font-size:1rem;opacity:0;white-space:nowrap}
 #mirror>.go{position:absolute;left:0;top:0;opacity:0;font-size:1.15em}
 /* One paragraph, lit word by word, with the things themselves sitting inside it */
-#love p{font-family:'Newsreader',serif;font-size:clamp(1.36rem,2.22vw,2.5rem);line-height:1.48;letter-spacing:-.012em;max-width:none;margin:0;text-wrap:pretty}
+#love p{font-family:'Newsreader',serif;font-size:clamp(1.3rem,1.86vw,2.2rem);line-height:1.5;letter-spacing:-.012em;max-width:none;margin:0;text-wrap:pretty}
 #love s{text-decoration:none;opacity:.2;will-change:opacity}
-.ic{display:inline-grid;place-items:center;width:1.4em;height:1.4em;vertical-align:-.23em;margin:0 .22em 0 .06em;border-radius:.42em;background:linear-gradient(145deg,rgba(255,255,255,.34),rgba(255,255,255,.07) 55%,rgba(255,255,255,.16));box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),inset 0 1.5px 0 rgba(255,255,255,.5),0 6px 16px rgba(0,0,0,.22);opacity:.25;transform:scale(.72);transition:transform .7s cubic-bezier(.2,1.5,.4,1),opacity .4s ease}
+.ic{display:inline-grid;place-items:center;width:1.4em;height:1.4em;vertical-align:-.23em;margin:0 .12em 0 0;opacity:.25;transform:scale(.72);transition:transform .7s cubic-bezier(.2,1.5,.4,1),opacity .4s ease}
 .ic.on{opacity:1;transform:none}
-.ic svg{width:.96em;height:.96em;overflow:visible;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.ic svg{width:1.12em;height:1.12em;overflow:visible;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .ic .full{fill:currentColor;stroke:none}
 .ic *{transform-box:fill-box;transform-origin:center}
 .on .reel{animation:turn 7s linear infinite}.on .press{animation:press 1.5s ease-in-out infinite}.on .press+.press{animation-delay:.38s}
 .on .bar{animation:bar 1.05s ease-in-out infinite alternate}.on .bar:nth-child(2n){animation-duration:.78s}.on .bar:nth-child(3n){animation-duration:1.32s}
 .on .lift{animation:lift 2.3s cubic-bezier(.45,0,.3,1) infinite}.on .mer{animation:mer 3.6s ease-in-out infinite alternate}
 @keyframes turn{to{transform:rotate(360deg)}}@keyframes press{0%,60%,100%{transform:none}30%{transform:scale(.45)}}@keyframes bar{from{transform:scaleY(.3)}to{transform:scaleY(1.12)}}@keyframes lift{0%,100%{transform:translateY(12%)}45%,60%{transform:translateY(-16%)}}@keyframes mer{from{transform:scaleX(1)}to{transform:scaleX(-1)}}
-#end h2{font-size:clamp(2.3rem,4.3vw,4.8rem)}
+#end h2{font-size:clamp(2.1rem,3.5vw,4.1rem)}
 #end ul{list-style:none;margin-top:1.5em}
 #end a{display:flex;align-items:baseline;gap:16px;padding:.34em 0;color:inherit;text-decoration:none;pointer-events:auto;transition:transform .6s cubic-bezier(.16,1,.3,1),opacity .4s ease}
-#end b{font-family:'Newsreader',serif;font-weight:400;font-size:clamp(1.6rem,2.35vw,2.6rem);line-height:1.12;letter-spacing:-.02em}
+#end b{font-family:'Newsreader',serif;font-weight:400;font-size:clamp(1.5rem,2.05vw,2.4rem);line-height:1.12;letter-spacing:-.02em}
 #end a span{font-size:1rem;opacity:.8}
 #end ul:hover a:not(:hover){opacity:.5}
 #end a:hover,#end a:focus-visible{transform:translateX(12px)}
 a:focus-visible{outline:2px solid currentColor;outline-offset:6px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media(max-width:760px){:root{--edge:16px;--pad:20px}body{line-height:1.42}header{top:14px;left:20px;right:20px}header b{font-size:1.45rem}header span{font-size:.94rem}nav{gap:15px;padding-top:4px}nav a:first-child{display:none}#hello,#hint{left:20px}#hint{bottom:18px}.say h2{font-size:1.95rem}.say p{margin-top:.7em}#jobs h3{font-size:1.75rem}.in .won{font-size:1.18em;margin-top:.5em}.in .go{margin-top:.6em}#mirror .f h3{font-size:1.5rem}#mirror .f p{margin-top:6px}#love p{font-size:1.24rem;line-height:1.46}#end h2{font-size:2.15rem}#end ul{margin-top:.8em}#end b{font-size:1.55rem}}
+@media(max-width:760px){:root{--edge:20px}body{line-height:1.42}header{top:14px;left:20px;right:20px}header b{font-size:1.45rem}header span{font-size:.94rem}nav{gap:15px;padding-top:4px}nav a:first-child{display:none}#hello,#hint{left:20px}#hint{bottom:18px}.say h2{font-size:1.95rem}.say p{margin-top:.7em}#jobs h3{font-size:1.75rem}.in .won{font-size:1.18em;margin-top:.5em}.in .go{margin-top:.6em}#mirror .f h3{font-size:1.5rem}#mirror .f p{margin-top:6px}#love p{font-size:1.24rem;line-height:1.46}#end h2{font-size:2.15rem}#end ul{margin-top:.8em}#end b{font-size:1.55rem}}
 @media(prefers-reduced-motion:reduce){.ic,.ic *,nav a,#end a{animation:none!important;transition:none!important}}
 </style>
 </head>
