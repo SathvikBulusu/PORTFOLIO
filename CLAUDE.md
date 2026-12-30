@@ -45,7 +45,7 @@ The app is a single-page portfolio with a scroll-based layout. All sections are 
 
 ### Sketch of the next design
 
-`sketches/` holds standalone pages for the next version of the site. They run on the dev server (`/sketches/journey.html`) and are not part of the production build.
+`sketches/` holds standalone pages for the next version of the site. They run on the dev server (`/sketches/journey.html`). `vite.config.js` also builds them for Vercel previews and local builds, but leaves them out when `VERCEL_ENV` is `production`.
 
 | File | Role |
 |------|------|

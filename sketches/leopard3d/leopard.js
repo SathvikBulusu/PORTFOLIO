@@ -71,7 +71,7 @@ vec3 lit(vec3 c,vec3 n,vec3 v,float ao,float tip){float d=dot(n,normalize(keyDir
 return c*(sky*(.45+.55*(n.y*.5+.5))*mix(.30,1.,ao)+key*w*mix(.45,1.,ao))*mix(.42,1.16,tip*(2.-tip))+rim*r*ao*.7;}`;
 
 export async function loadLeopard(path, { hairs = 1 } = {}) {
-  const [info, buf] = await Promise.all([fetch(path + "leopard.json").then(r => r.json()), fetch(path + "leopard.bin").then(r => r.arrayBuffer())]);
+  const [info, buf] = await Promise.all([fetch(new URL("./leopard.json", import.meta.url)).then(r => r.json()), fetch(new URL("./leopard.bin", import.meta.url)).then(r => r.arrayBuffer())]);
   const TY = { int16: Int16Array, int8: Int8Array, uint8: Uint8Array, uint32: Uint32Array }, get = n => { const [o, c, t] = info.parts[n]; return new TY[t](buf, o, c); };
   const N = info.bones.length, id = Object.fromEntries(info.bones.map((b, i) => [b, i])), rest = info.rest.map(r => [new V3(r[0], r[1], r[2]), new V3(r[3], r[4], r[5])]), len = rest.map(([a, b]) => a.distanceTo(b)), dir = rest.map(([a, b]) => b.clone().sub(a).normalize());
   const mats = Array.from({ length: N }, () => new M4()), C = (r, g, b) => ({ value: new THREE.Color(r, g, b) }), uni = {
