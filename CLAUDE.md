@@ -49,7 +49,7 @@ The app is a single-page portfolio with a scroll-based layout. All sections are 
 
 | File | Role |
 |------|------|
-| `sketches/journey.html`, `journey.js` | The walk: Musu the snow leopard tells the story on scroll. `?test` exposes `window.J` for checks |
+| `sketches/journey.html`, `journey.js` | The walk: Sathvik tells the story in the first person while Musu, the snow leopard, walks it on scroll. The leopard never speaks. `?test` exposes `window.J` for checks |
 | `sketches/work.html`, `jobs.js` | Longer project page, and the short project list both pages use |
 | `sketches/leopard3d/leopard.js`, `life.js` | The leopard's body, fur and poses; ears, eyes, breathing and other small movements |
 | `sketches/leopard3d/world.js`, `glass.js` | Mountains, forest and lake; the moving pane of ice, glow and automatic quality |
