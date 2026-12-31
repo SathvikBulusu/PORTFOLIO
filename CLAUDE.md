@@ -49,13 +49,15 @@ The app is a single-page portfolio with a scroll-based layout. All sections are 
 
 | File | Role |
 |------|------|
-| `sketches/journey.html`, `journey.js` | The walk: Sathvik tells the story in the first person while Musu, the snow leopard, walks it on scroll. The leopard never speaks. `?test` exposes `window.J` for checks |
-| `sketches/work.html`, `jobs.js` | Longer project page, and the short project list both pages use |
+| `sketches/journey.html`, `journey.js` | The walk: Sathvik tells the story in the first person while Musu, the snow leopard, walks it on scroll. The leopard never speaks. Order: hello, what inspires him with the Axelrod quote, Moneyview, six data scenes in three areas, Mirror, contact links. `?test` exposes `window.J` for checks |
+| `sketches/work.html`, `jobs.js` | Longer project page, and the short project list both pages use (`JOBS`, with the numbers shown, and `AREAS`). Only use numbers Sathvik has given or that are in the resume |
 | `sketches/leopard3d/leopard.js`, `life.js` | The leopard's body, fur and poses; ears, eyes, breathing and other small movements |
 | `sketches/leopard3d/world.js`, `glass.js` | Mountains, forest and lake; the soft, edgeless haze behind the words and menu, glow and automatic quality |
 | `sketches/tools/sculpt_leopard.py` | Generates `leopard.bin` and `leopard.json` |
 
 Words sit directly in the scene: no boxes, panes or cards behind text, and nothing over the lake's reflections. When a scene or its light changes, measure text contrast against the real pixels (4.5 for small text, 3 for large), including the name and menu.
+
+Musu must read as a snow leopard, not a house cat: broad muzzle, small low ears, heavy shoulders and paws, thick tail, open rosettes, open eyes. The eyes move first and the head follows (`life.js`); avoid anything that makes the leopard look sleepy.
 
 Musu must never stop in mid-air: `follow()` in `journey.js` always picks a bank. After movement changes, stop the scroll at several points across the leap, from both sides.
 
