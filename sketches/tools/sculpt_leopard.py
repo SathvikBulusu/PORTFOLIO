@@ -23,8 +23,8 @@ for s, z in (("L", 1), ("R", -1)):
     for i in range(4): J[f"h{s}{i}"] = (H[i], H[i + 1]); J[f"f{s}{i}"] = (F[i], F[i + 1])
 for s, z in (("L", 1), ("R", -1)): J[f"s{s}"] = (V(.16,.93,.078*z), V(.27,.68,.130*z))   # shoulder blades slide under the coat
 HS, HP = 1.05, V(.56,1.0,0)   # a smaller head makes the body read as big
-# A snow leopard's muzzle is long and its nose sits well below the eyes: the drawing is stretched forward (MZ) and lowered (DR) from the eyes on
-MZ, DR = 1.18, .028
+# A snow leopard's muzzle is short, deep and blunt, and its nose sits well below the eyes: MZ sets how far it reaches from the eyes on (1.18 was a wolf, .81 a house cat), DR how low it sits
+MZ, DR = .94, .032
 def s1(x): t = np.clip((x - .725) / .105, 0, 1); return t * t * (3 - 2 * t)
 def hd(*a): v = V(*a); v[1] -= DR * s1(v[0]); v[0] = v[0] if v[0] < .74 else .74 + (v[0] - .74) * MZ; return HP + (v - HP) * HS
 def un(p): h = (p - HP) / HS + HP; h[:, 0] = np.where(h[:, 0] < .74, h[:, 0], .74 + (h[:, 0] - .74) / MZ); h[:, 1] += DR * s1(h[:, 0]); return h
@@ -54,17 +54,17 @@ cone("body", (.06,.815,0), (.535,1.018,0), .128, .124, .11, 1.04)     # the nape
 cone("body", (.265,.700,0), (.612,.908,0), .158, .100, .12, 1.05)      # the throat and ruff, straight down to the chest
 for z in (1, -1):
     tr((-.44,.765,.092*z), (.170,.112,.062), .075)                          # haunch, soft under the coat
-# head: a domed skull, a long straight nose bridge, a deep square muzzle with a strong chin, short ears set wide at the sides
+# head: a domed skull, a broad nose bridge, a short, deep, square muzzle with a strong chin, short ears set wide at the sides
 ell("head", (.628,1.046,0), (.122,.112,.126), .05); ell("head", (.692,1.072,0), (.072,.058,.088), .045, -.30)
-cone("head", (.700,1.046,0), (.838,1.000,0), .0440, .0330, .030, .80)
-ell("head", (.768,.970,0), (.066,.046,.064), .03)
+cone("head", (.700,1.046,0), (.836,1.002,0), .0450, .0370, .030, .74)
+ell("head", (.768,.970,0), (.064,.049,.070), .03)
 for z in (1, -1):
     ell("head", (.664,.996,.078*z), (.084,.062,.052), .045)                  # cheekbone
     ell("head", (.600,.962,.080*z), (.084,.078,.056), .07)                  # the ruff behind the jaw
-    ell("head", (.812,.9690,.0300*z), (.046,.0350,.039), .022)              # whisker pads
+    ell("head", (.812,.9680,.0330*z), (.046,.0370,.042), .022)              # whisker pads
     ell("head", (.708,1.0780,.056*z), (.056,.0170,.046), .034, -.28)        # a heavy brow that hangs over the eye
-ell("head", (.860,.997,0), (.0130,.0150,.0215), .010)
-cone("head", (.68,.934,0), (.792,.930,0), .058, .031, .026, .85); ell("head", (.814,.9245,0), (.030,.0205,.029), .016)
+ell("head", (.856,.994,0), (.0160,.0200,.0290), .012)
+cone("head", (.68,.934,0), (.792,.930,0), .058, .031, .026, .85); ell("head", (.814,.9245,0), (.032,.0215,.034), .016)
 # ears: a rounded triangle, cupped, turned a little outwards, leaning away from the crown
 EU = [nrm0(V(-.10, .80, .52 * z)) for z in (1, -1)]; EF = [nrm0(V(.86, .05, .50 * z)) for z in (1, -1)]
 EF = [nrm0(f - u * (f @ u)) for f, u in zip(EF, EU)]; EW = [np.cross(u, f) for u, f in zip(EU, EF)]; EC = [hd(.584, 1.124, .100 * z) for z in (1, -1)]
@@ -101,7 +101,7 @@ def eyexy(p, z):
     """position on the face of one eye: across, up, out"""
     A = nrm(EA(z)); S_ = nrm(np.cross(A, V(0, 1, 0)) * -z); U = np.cross(S_, A) * z; U = U if U[1] > 0 else -U; q = (p - EY * V(1, 1, z)) / ER; a, b = q @ S_, q @ U; return a * .9763 - b * .2164, b * .9763 + a * .2164, q @ A
 def noseat(p):
-    h = un(p); k = np.clip((h[:, 1] - .9780) / .0310, 0, 1); w = .0042 + .0170 * k ** .75; e = np.maximum(np.maximum((np.abs(h[:, 2]) - w) / .006, (h[:, 1] - 1.0065 + 10 * h[:, 2] ** 2) / .005), (.9780 - h[:, 1]) / .004); return np.where(h[:, 0] > .830, e, 9)
+    h = un(p); k = np.clip((h[:, 1] - .9710) / .0330, 0, 1); w = .0048 + .0235 * k ** .80; e = np.maximum(np.maximum((np.abs(h[:, 2]) - w) / .006, (h[:, 1] - 1.0090 + 7 * h[:, 2] ** 2) / .005), (.9710 - h[:, 1]) / .004); return np.where(h[:, 0] > .830, e, 9)
 def cut(p, d):
     for z in (1, -1):
         w, u, f = earq(p, 0 if z > 0 else 1); d = np.maximum(d, -(np.sqrt((w / (.0335 * (1 - .30 * np.clip(u / .050, -.6, 1)))) ** 2 + ((u - .003) / .0460) ** 2 + ((f - .0150) / .0165) ** 2) - 1) * .0165 * HS)
@@ -177,6 +177,11 @@ chead = region(C.astype(np.float32))["head"] > .5; cleg = region(C.astype(np.flo
 hc = (C - HP) / HS + HP
 # streaks on the head run back from the eyes and up over the forehead
 fdir0 = nrm(C - hd(.845, 1.015, 0)); fdir0 = nrm(fdir0 - (fdir0 * cn).sum(1, keepdims=True) * cn)
+# small freckles over the nose bridge, between the eyes and on the muzzle
+hv = un(vert); fm_ = np.where((hv[:, 0] > .715) & (hv[:, 0] < .842) & (hv[:, 1] > .972) & (hv[:, 1] < 1.088) & (reg["head"] > .5))[0]; FC = []
+for i in rng.permutation(fm_):
+    if all(np.sum((vert[i] - q) ** 2) > .0165 ** 2 for q in FC): FC.append(vert[i])
+FC = np.array(FC); fh_ = un(FC); fk = rng.random(len(FC)) < np.where(fh_[:, 0] > .80, .55, .85); FC, fh_ = FC[fk], fh_[fk]; FR = rng.uniform(.0040, .0066, len(FC)) * np.where(fh_[:, 0] > .79, .74, 1); ftree = cKDTree(FC)
 def coat(p, n):
     """0 = pale fur, 1 = black mark; and tone of the pale fur: 0 white, .5 sand, 1 smoke"""
     d, ix = tree.query(p, 3); out = np.zeros(len(p)); rg = region(p); tl = rg["tail"] > .5; h = un(p); az = np.abs(h[:, 2])
@@ -190,7 +195,7 @@ def coat(p, n):
         m = np.where(hdk | lg, solid, np.maximum(ring, (1 - ss(rad * wob, 0, .36)) * .34)); m *= 1 - ss(-n[:, 1], .30, .70) * (p[:, 1] > .3); m = m * np.where(hdk, .78 + .22 * (cgap[i] > .25), 1); out = np.maximum(out, m)
     white_chest = rg["head"] * 0 + ss(p[:, 0], .40, .47) * (np.abs(p[:, 2]) < .13) * (p[:, 1] < .93) * (p[:, 1] > .42) * (1 - rg["head"]); out *= 1 - .88 * white_chest; out *= 1 - .55 * (p[:, 1] < .085)
     # the face keeps its nose, muzzle, chin and the patches round the eyes clean
-    clean = rg["head"] * np.clip(ss(h[:, 0], .748, .790) * (1 - ss(h[:, 1], 1.060, 1.075)) + ss(h[:, 0], .70, .75) * (1 - ss(h[:, 1], .955, .975)), 0, 1); out *= 1 - clean; out *= 1 - .8 * rg['head'] * (1 - ss(h[:, 1], .925, .950)) * ss(h[:, 0], .64, .70)
+    clean = rg["head"] * np.clip(ss(h[:, 0], .742, .770) * (1 - ss(h[:, 1], 1.060, 1.075)) + ss(h[:, 0], .70, .75) * (1 - ss(h[:, 1], .955, .975)), 0, 1); out *= 1 - clean; out *= 1 - .8 * rg['head'] * (1 - ss(h[:, 1], .925, .950)) * ss(h[:, 0], .64, .70)
     crown = rg["head"] * ss(h[:, 1], 1.075, 1.10) * (1 - ss(az, .070, .092)); out = np.maximum(out, crown * ss(np.sin(az * 330 + 2.2 * np.sin(h[:, 0] * 60)) + .6 * np.sin(h[:, 0] * 130 + az * 60), .25, .95) * .92)
     t = tail_t(p); rings = ss(np.sin(t * 50 + 1.0 * np.sin(np.arctan2(n[:, 2], n[:, 1]) * 2)), .10, .55) * (1 - .70 * ss(-n[:, 1], .1, .7)); rings = np.maximum(rings * ss(t, .04, .14), ss(t, .925, .955)); out = np.where(tl, rings, out)
     back = ss(p[:, 1], .84, .93) * (np.abs(p[:, 2]) < .050) * (p[:, 0] < .40) * (~tl) * (1 - rg["head"]); out = np.maximum(out, back * ss(np.sin(p[:, 0] * 46 + np.sin(p[:, 2] * 60)), -.1, .6) * .75)
@@ -204,12 +209,14 @@ def coat(p, n):
         t1 = np.clip((1.036 - h[:, 1]) / .050, 0, 1); out = np.maximum(out, (1 - ss(np.abs(s - (.0320 - .0070 * t1)), .0018, .0060)) * (h[:, 1] < 1.040) * (h[:, 1] > .996) * (h[:, 0] > .735) * np.clip(.50 - .75 * t1, 0, 1))   # the tear line
         for y0, sl, x0, x1, wd in ((1.034, .16, .612, .716, .0058), (1.000, .04, .605, .704, .0060), (.966, -.08, .618, .712, .0052)):
             ln = np.abs(h[:, 1] - (y0 + sl * (.72 - h[:, 0]) + .004 * np.sin(h[:, 0] * 130))); out = np.maximum(out, (1 - ss(ln, wd * .55, wd * 1.25)) * ss(h[:, 0], x0, x0 + .02) * (1 - ss(h[:, 0], x1 - .012, x1)) * (s > .045) * ss(np.sin(h[:, 0] * 150 + y0 * 90), -.75, -.25))
-        # rows of whisker dots
+        # rows of dark streaks along the muzzle: dots near the nose that run together into dashes towards the cheek
         for row in range(4):
-            wy = .984 - row * .0095; ln = np.abs(h[:, 1] - (wy - .10 * (.83 - h[:, 0]))); out = np.maximum(out, (1 - ss(ln, .0018, .0044)) * (h[:, 0] > .770) * (h[:, 0] < .838) * (s > .020) * ss(np.sin((h[:, 0] + row * .004) * 520), .0, .7) * .80)
+            far = np.clip((.845 - h[:, 0]) / .13, 0, 1); wy = .9895 - row * .0112 + (.012 - .0045 * row) * far ** 1.3; ln = np.abs(h[:, 1] - wy - .0008 * np.sin(h[:, 0] * 210 + row * 2)); wd = .0021 + .0020 * ss(far, .1, .7)
+            dash = ss(np.sin((h[:, 0] + row * .0063) * (330 - 150 * far)), -.55 * far - .05, .35 - .5 * far); out = np.maximum(out, (1 - ss(ln, wd * .6, wd * 1.5)) * dash * ss(h[:, 0], .726 + .006 * row, .744 + .006 * row) * (1 - ss(h[:, 0], .832, .842)) * (s > .022) * .95)
         ew, eu, ef = earq(p, 0 if z > 0 else 1); on = (eu > -.022) * (np.abs(ew) < .05) * (eu < .07) * (np.abs(ef) < .05); edge = np.hypot(ew / .0430, eu / .0560)
         inner = on * ss(ef, -.006, .004) * (1 - ss(edge, .84, .98)); out *= 1 - .92 * inner; white = np.maximum(white, .80 * inner); out = np.maximum(out, inner * (1 - ss(np.hypot((ew + .002) / .012, (eu + .016) / .016), .5, 1.2)) * .72)     # pale inside, dark only deep in the cup
         backp = on * (1 - ss(ef, -.010, -.002)) * ss(eu, -.014, .004); out = np.maximum(out, backp * .92 * (1 - .75 * (1 - ss(np.hypot(ew / .014, (eu - .016) / .018), .6, 1.15)))); out = np.maximum(out, on * ss(edge, .80, .95) * ss(eu, -.004, .012) * (1 - ss(ef, .008, .016)) * .80)
+    fd_, fi_ = ftree.query(p); out = np.maximum(out, (1 - ss(fd_ / FR[fi_], .55, 1.15)) * rg['head'] * (1 - white) * (h[:, 1] > .972) * .88)
     out = np.maximum(out, (1 - ss(noseat(p), .4, 1.6)) * .92)
     lip = .9482 - .24 * np.clip(az - .003, 0, .024) + .22 * np.maximum(az - .032, 0); out = np.maximum(out, (1 - .55 * ss(az, .018, .050)) * (1 - ss(np.abs(h[:, 1] - lip), .0006, .0028)) * ss(h[:, 0], .752, .800) * (1 - ss(az, .046, .064)) * .95)
     out = np.maximum(out, (1 - ss(np.hypot((h[:, 0] - .764) / 1.5, h[:, 1] - .930), .006, .014)) * (az > .045) * .45)      # dark corner of the mouth
