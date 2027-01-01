@@ -1,20 +1,22 @@
 /* api/visitors.js
-   GET  → { views }
-   POST → counts one page view, then { views } */
-import { redis, key } from "./_redis.js";
-
-/* Page views Vercel Analytics had counted on the live site (2027-01-02) before this
-   database existed. A real number: never raise it by hand. */
-const EARLIER = process.env.VERCEL_ENV === "production" ? 18 : 0;
+   GET → { views }: the page views Vercel Analytics shows for the live site, so both numbers are the same.
+   ANALYTICS_TOKEN is a Vercel access token, set in the project's environment variables. It stays on the
+   server: never send it to the page, log it or put it in the code. */
+const COUNT = "https://api.vercel.com/v1/query/web-analytics/visits/count?projectId=at23&slug=sathvikbulusus-projects";
 
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
-  if (req.method !== "GET" && req.method !== "POST") return res.status(405).end();
+  if (req.method !== "GET") return res.status(405).end();
   try {
-    const n = req.method === "POST" ? await redis.incr(key("views")) : await redis.get(key("views"));
-    return res.json({ views: EARLIER + Number(n || 0) });
+    if (!process.env.ANALYTICS_TOKEN) throw new Error("ANALYTICS_TOKEN is not set");
+    const r = await fetch(COUNT, { headers: { Authorization: `Bearer ${process.env.ANALYTICS_TOKEN}` }, signal: AbortSignal.timeout(6000) });
+    if (!r.ok) throw new Error(`Vercel answered ${r.status}`);
+    const views = (await r.json()).data?.pageviews;
+    if (!Number.isFinite(views)) throw new Error("No page views in the answer");
+    res.setHeader("Cache-Control", "public, max-age=0, s-maxage=5"); // one question to Vercel every 5 seconds at most
+    return res.json({ views });
   } catch (e) {
-    console.error("views:", e);
+    console.error("views:", e.message);
     return res.status(503).json({ error: "Counter unavailable" });
   }
 }
