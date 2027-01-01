@@ -52,16 +52,20 @@ The app is a single-page portfolio with a scroll-based layout. All sections are 
 | `sketches/journey.html`, `journey.js` | The walk: Sathvik tells the story in the first person while Musu, the snow leopard, walks it on scroll. The leopard never speaks. Order: hello, what inspires him with the Axelrod quote, Moneyview, six data scenes in three areas, Mirror, the leap, how Sathvik builds in four steps (`#craft`, at dusk), contact links. `?test` exposes `window.J` for checks |
 | `sketches/work.html`, `jobs.js` | Longer project page, and the short project list both pages use (`JOBS`, with the numbers shown, and `AREAS`), plus `CRAFT`, the four steps and their skills. Only use numbers Sathvik has given or that are in the resume |
 | `sketches/leopard3d/leopard.js`, `life.js` | The leopard's body, fur and poses; ears, eyes, breathing and other small movements |
-| `sketches/leopard3d/world.js`, `glass.js` | Mountains, forest and lake; the soft, edgeless haze behind the words and menu, glow and automatic quality |
+| `sketches/leopard3d/world.js`, `glass.js` | Mountains, forest and lake; the light falloff across the frame that keeps words readable (`flag()`, no blur), dissolves between shots, glow and sharpness |
 | `sketches/tools/sculpt_leopard.py` | Generates `leopard.bin` and `leopard.json` |
 
-Words sit directly in the scene: no boxes, panes or cards behind text, and nothing over the lake's reflections. When a scene or its light changes, measure text contrast against the real pixels (4.5 for small text, 3 for large), including the name and menu.
+Words sit directly in the scene: no boxes, panes, cards, haze or blur behind text, and nothing over the lake's reflections. `flag()` in `glass.js` only limits how bright or dark the scene gets towards the words, and it leaves Musu alone (the leopard is drawn with alpha 0). When a scene or its light changes, measure text contrast against the real pixels (4.5 for small text, 3 for large), including the name and menu.
 
-Musu must read as a snow leopard, not a house cat: one white coat with black marks (no sand or brown), lean and athletic from the front (narrow waist, daylight under the belly, shoulders wider than the neck), deep chest, long legs, wide paws, short muzzle under a high domed forehead, small round ears, a thick tail almost as long as the body (`sculpt_leopard.py` prints body/shoulder and tail/body; keep them near 1.7 and 0.86), open rosettes, pale grey-green eyes that are open and calm. The eyes move first and the head follows (`life.js`); avoid anything that makes the leopard look sleepy.
+Musu must read as a snow leopard, not a house cat: one white coat with black marks (no sand or brown), lean and athletic from the front (narrow waist, daylight under the belly, shoulders wider than the neck), deep chest, long legs, wide paws, short muzzle under a high domed forehead, small round ears, a thick tail almost as long as the body (`sculpt_leopard.py` prints body/shoulder and tail/body; keep them near 1.64 and 0.84; `GROW` in `leopard.js` sets the overall size), open rosettes. Every big muscle has its own short, close coat and hair direction (`GUIDE` and `mus` in the sculpt script); the shoulder flows into the neck and never pops. The look is a predator's: pale eyes under a low, heavy brow, dark rims, a steady stare and rare, quick blinks. The eyes move first and the head follows (`life.js`); avoid anything that makes the leopard look sleepy or like a pet.
 
-Musu must never stop in mid-air: `follow()` in `journey.js` always picks a bank. After movement changes, stop the scroll at several points across the leap, from both sides.
+Musu must never stop in mid-air: `follow()` in `journey.js` always picks a bank. The leopard only ever walks forward, and gathers speed and brakes like a heavy body. After movement changes, stop the scroll at several points across the leap.
 
-Menu links, Back and Forward never walk the leopard through the whole story: `hop()` in `journey.js` closes the mist and cuts straight to the place, and Back from another page returns to the exact spot that was left.
+Menu links, Back and Forward never walk the leopard through the whole story: `hop()` in `journey.js` is a film cut (words go quiet, the camera pulls wide, letterbox bars close in, one shot dissolves into the next) and Back from another page returns to the exact spot that was left.
+
+Scrolling back is told as cuts too, never as a reverse walk: `backward()` cuts to the opening of an earlier scene (`OPEN`, `LATE`), while small steps back inside a scene only bring its words back. The long walks are shown in letterbox (`BARS`).
+
+When a computer cannot keep up, `ease()` thins the fur first, then lowers sharpness. Before blaming the walk for slow frames, run an empty page and the previous version as controls, and close other tabs showing the walk.
 
 ### Key patterns
 

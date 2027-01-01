@@ -1,11 +1,11 @@
-/* Sketch 10, not part of the site yet. Sathvik tells their own story through the walk of a snow leopard:
+/* Sketch 11, not part of the site yet. Sathvik tells their own story through the walk of a snow leopard:
    what they love, the work at Moneyview, its data up close, Mirror, how they build, and where to find them.
    s  = where the story is: words, ice and dots read from it.
    sL = where Musu is. It follows s at the pace a cat can really move. */
 import * as THREE from "three";
 import gsap from "gsap";
 import Lenis from "lenis";
-import { loadLeopard, POSES, walkPose, strideOf, leapPose, stepMix, mixPose, ramp, clamp, lerp } from "./leopard3d/leopard.js";
+import { GROW, loadLeopard, POSES, walkPose, strideOf, leapPose, stepMix, mixPose, ramp, clamp, lerp } from "./leopard3d/leopard.js";
 import { makeLife } from "./leopard3d/life.js";
 import { makeWorld, PLACE, GRID } from "./leopard3d/world.js";
 import { makeGlass } from "./leopard3d/glass.js";
@@ -24,7 +24,7 @@ const WHEEL = [6.15, 11.55], MIR = [13.35, 14.3, 15.45, 20.75], LEAPS = [21.45, 
 const PATH = [[0, 0], [3.05, 0], [5.15, 11.9], [11.75, 11.9], [13.45, 21.3], [21.45, 21.3], [22.75, 30], [28.05, 41], [29.55, 48], [99, 48]];
 const ACT = [[0, "sit"], [2.7, "sit"], [3.15, "walk"], [5.0, "walk"], [5.7, "lie"], [11.3, "lie"], [11.85, "walk"], [13.35, "walk"], [13.8, "drink"], [21.0, "drink"], [21.4, "stand"], [21.45, "stand"], [22.75, "walk"], [29.4, "walk"], [30.0, "wrap"], [99, "wrap"]];
 /* s, angle around, height, distance, look-at x, look-at y, how far right, head turn, head nod */
-const CAM = [[0, -56, 4, 4.9, 0.0, 0.72, 0.22, 0.30, 0.02], [0.8, -54, 4, 4.8, 0.0, 0.72, 0.22, 0.35, 0.02], [1.7, -40, 2, 2.35, 0.42, 1.06, 0.225, 0.62, 0], [2.85, -34, 2, 2.2, 0.42, 1.06, 0.225, 0.62, 0], [3.3, -84, 5, 5.2, -0.2, 0.62, 0.16, 0.05, 0], [4.6, -90, 6, 5.4, -0.2, 0.62, 0.18, 0.05, 0], [5.6, -52, 8, 4.3, 0.0, 0.46, 0.215, 0.42, 0.02], [11.2, -36, 7, 3.9, 0.0, 0.46, 0.215, 0.55, 0], [12.3, -82, 5, 6.0, -0.3, 0.66, 0.235, 0, 0], [13.2, -80, 6, 5.8, -0.25, 0.62, 0.235, 0, 0], [13.9, -72, 8, 4.6, 0.1, 0.46, 0.21, 0, 0], [17.5, -56, 7, 4.2, 0.15, 0.42, 0.21, 0, 0], [20.9, -78, 7, 4.8, 0.05, 0.50, 0.21, 0, 0], [21.6, -86, 4, 6.4, 0.0, 0.75, 0.20, 0, 0], [22.6, -80, 4, 6.4, -0.1, 0.75, 0.20, 0, 0], [23.3, -64, 5, 5.7, -0.3, 0.64, 0.265, 0.12, 0], [25.8, -82, 4, 5.9, -0.3, 0.64, 0.275, 0.05, 0.0], [28.0, -62, 4, 5.6, -0.25, 0.64, 0.265, 0.15, 0], [29.3, -56, 3, 5.4, -0.2, 0.68, 0.24, 0.2, 0.05], [30.2, -40, 1, 4.3, 0.0, 0.84, 0.215, 0.5, -0.04], [99, -34, 1, 4.1, 0.0, 0.86, 0.215, 0.5, -0.05]];
+const CAM = [[0, -56, 2.2, 4.9, 0.0, 0.826, 0.22, 0.3, 0.02], [0.8, -54, 2.2, 4.8, 0.0, 0.826, 0.22, 0.35, 0.02], [1.7, -40, 1.1, 2.35, 0.462, 1.207, 0.225, 0.62, 0], [2.85, -34, 1.1, 2.2, 0.462, 1.207, 0.225, 0.62, 0], [3.3, -84, 2.75, 5.2, -0.22, 0.714, 0.16, 0.05, 0], [4.6, -90, 3.3, 5.4, -0.22, 0.714, 0.18, 0.05, 0], [5.6, -52, 4.4, 4.3, 0.0, 0.535, 0.215, 0.42, 0.02], [11.2, -36, 3.85, 3.9, 0.0, 0.535, 0.215, 0.55, 0], [12.3, -82, 4.5, 6.0, -0.33, 0.739, 0.235, 0, 0], [13.2, -80, 5.4, 5.8, -0.275, 0.694, 0.235, 0, 0], [13.9, -72, 7.2, 4.6, 0.11, 0.515, 0.21, 0, 0], [17.5, -56, 6.3, 4.2, 0.165, 0.47, 0.21, 0, 0], [20.9, -78, 6.3, 4.8, 0.055, 0.56, 0.21, 0, 0], [21.6, -86, 2.2, 6.4, 0.0, 0.86, 0.2, 0, 0], [22.6, -80, 2.2, 6.4, -0.11, 0.86, 0.2, 0, 0], [23.3, -64, 2.75, 5.7, -0.33, 0.737, 0.265, 0.12, 0], [25.8, -82, 2.2, 5.9, -0.33, 0.737, 0.275, 0.05, 0.0], [28.0, -62, 2.2, 5.6, -0.275, 0.737, 0.265, 0.15, 0], [29.3, -56, 1.65, 5.4, -0.22, 0.782, 0.24, 0.2, 0.05], [30.2, -40, 0.55, 4.3, 0.0, 0.961, 0.215, 0.5, -0.04], [99, -34, 0.55, 4.1, 0.0, 0.983, 0.215, 0.5, -0.05]];
 const C = h => new THREE.Color(h), K3 = (r, g, b) => new THREE.Color(r, g, b);
 const MOOD = {
   dawn: { a: C("#A9BBC7"), b: C("#E8ECEB"), glow: K3(0.30, 0.24, 0.17), fog: C("#DFE6E8"), key: K3(1.0, 0.92, 0.82), sky: K3(0.42, 0.48, 0.56), dir: [0.55, 0.62, -0.60], f: [9, 60], ink: "#15191C", dot: "#1B2227" },
@@ -33,6 +33,7 @@ const MOOD = {
   plain: { a: C("#35384C"), b: C("#D98F5C"), glow: K3(0.55, 0.22, 0.05), fog: C("#A0705A"), key: K3(1.25, 0.72, 0.40), sky: K3(0.26, 0.25, 0.33), dir: [0.80, 0.38, -0.45], f: [6, 26], ink: "#F3F0E7", dot: "#FFE9C2" },
   night: { a: C("#080D18"), b: C("#2F4160"), glow: K3(0.05, 0.08, 0.14), fog: C("#22304A"), key: K3(0.50, 0.64, 0.95), sky: K3(0.13, 0.17, 0.28), dir: [0.45, 0.75, -0.55], f: [7, 44], ink: "#F3F0E7", dot: "#E9EEF8" },
 };
+const BARS = [[3.35, 4.55], [20.95, 23.0], [28.15, 29.6]];
 const WHEN = [[0, "dawn"], [3.5, "dawn"], [4.6, "jungle"], [11.8, "jungle"], [12.9, "lake"], [21.7, "lake"], [23.0, "plain"], [28.0, "plain"], [29.3, "night"], [99, "night"]];
 /* When the words turn from dark to light, together with the scene behind them */
 const INK = [[3.9, 1], [12.1, 0], [22.35, 1]], inkAt = s => { let v = 0; for (const [a, b] of INK) if (s > a - 0.1) v = lerp(v, b, ramp(s, a - 0.1, a + 0.1)); return v; };
@@ -66,12 +67,12 @@ const show = (e, o) => { if (e._o === o) return; e._o = o; e.style.opacity = o; 
 const rest = v => { const b = Math.floor(v), f = v - b; return b + ramp(f, 0.30, 0.70); };
 let W = 1, H = 1, edge = 28, shape = {}, mir = {}, job = {}, cra = {}, panes = [], fn = (MIR[3] - MIR[2]) / 5;
 let pad0 = 30; const pane = { x: 0, y: 0, w: 10, h: 10, o: 0 };
-/* Calm air behind the words: it gathers for each part of the story, then drifts and reshapes itself for the next */
+/* Where the words are, so the light can make room for them */
 function air0(s) {
-  let i = 0; while (i < panes.length - 1 && s > panes[i + 1].a - 0.02) i++; const p = panes[i], n = panes[i + 1]; let o = ramp(s, p.a - 0.16, p.a + 0.22), k = 0; const near = n && n.a - p.b < 0.55 && !n.flip, prev = panes[i - 1];
+  let i = 0; while (i < panes.length - 1 && s > panes[i + 1].a - 0.02) i++; const p = panes[i], n = panes[i + 1], prev = panes[i - 1]; let o = ramp(s, p.a - 0.16, p.a + 0.22), k = 0; const near = n && n.a - p.b < 0.55 && !n.flip;
   if (prev && p.a - prev.b < 0.55 && !p.flip) o = 1;
   if (near) k = ramp(s, p.b - 0.12, n.a + 0.12); else o *= 1 - ramp(s, p.b - 0.14, p.b + 0.20);
-  const t = k > 0 ? n : p; for (const c of "xywh") pane[c] = lerp(p[c], t[c], k); pane.o = o; pane.rip = Math.max(Math.sin(k * Math.PI), 4 * o * (1 - o));
+  const t = k > 0 ? n : p; for (const c of "xywh") pane[c] = lerp(p[c], t[c], k); pane.o = o;
 }
 function reel(box, heads, parts, [a0, a1], job, at, s) {
   const n0 = parts.length, p = (s - a0) / (a1 - a0) * n0, wo = ramp(s, a0 - 0.02, a0 + 0.2) * (1 - ramp(s, a1 - 0.16, a1)); show(box, wo); if (!(wo > 0)) return; const turn = clamp(rest(clamp(p, 0, n0) - 0.5), 0, n0 - 1);
@@ -103,7 +104,7 @@ flip.matrixAutoUpdate = flip.matrixWorldAutoUpdate = false;
 const L = await loadLeopard("./leopard3d/", { hairs: small ? 0.42 : 1 }); scene.add(L.group);
 { const h = L.home.array; for (let i = 0; i < h.length; i += 3) { const a = Math.random() * 6.28, r = 0.6 + Math.random() * 2.6; h[i] = Math.cos(a) * r; h[i + 1] = 0.1 + Math.random() * 2.2; h[i + 2] = Math.sin(a) * r * 0.8; } }
 const A = makeWorld(scene, L.uni, small), sh = new THREE.WebGLRenderTarget(512, 512), rt = new THREE.WebGLRenderTarget(4, 4, { samples: 2, type: THREE.HalfFloatType }); A.W.shadow.value = sh.texture; A.W.mirror.value = rt.texture; const G = makeGlass(R), life = makeLife();
-const shade = new THREE.Mesh(L.skin.geometry, new THREE.ShaderMaterial({ side: THREE.DoubleSide, depthTest: false, uniforms: { bones: L.uni.bones, keyDir: L.uni.keyDir, D: A.W.D }, vertexShader: L.skin.material.vertexShader.replace(/varying[^;]*;/g, "").replace(/attribute vec4 ma;/, "uniform vec3 keyDir;uniform float D;").replace(/void main\(\)\{[\s\S]*$/, "void main(){vec4 w=modelMatrix*(skin()*vec4(position/13500.,1.));vec3 k=normalize(keyDir*vec3(1.,1.6,1.));vec2 p=w.xz-k.xz/k.y*w.y;gl_Position=vec4((p.x-D+.3)/2.,p.y/2.,0.,1.);}"), fragmentShader: "void main(){gl_FragColor=vec4(1.);}" })), shadeScene = new THREE.Scene(); shade.frustumCulled = false; shadeScene.add(shade);
+const shade = new THREE.Mesh(L.skin.geometry, new THREE.ShaderMaterial({ side: THREE.DoubleSide, depthTest: false, uniforms: { bones: L.uni.bones, keyDir: L.uni.keyDir, D: A.W.D }, vertexShader: L.skin.material.vertexShader.replace(/varying[^;]*;/g, "").replace(/attribute vec4 ma;/, "uniform vec3 keyDir;uniform float D;").replace(/void main\(\)\{[\s\S]*$/, "void main(){vec4 w=modelMatrix*(skin()*vec4(position/13500.,1.));vec3 k=normalize(keyDir*vec3(1.,1.6,1.));vec2 p=w.xz-k.xz/k.y*w.y;gl_Position=vec4((p.x-D+.5)/2.5,p.y/2.,0.,1.);}"), fragmentShader: "void main(){gl_FragColor=vec4(1.);}" })), shadeScene = new THREE.Scene(); shade.frustumCulled = false; shadeScene.add(shade);
 
 /* ── Dots: one crowd of light that plays every part ── */
 const N = small ? 2400 : 4400, dotG = new THREE.BufferGeometry(), dp = new Float32Array(N * 3), da = new Float32Array(N * 2), rn = Array.from({ length: N }, () => [Math.random(), Math.random(), Math.random(), Math.random()]), ortho = flat;
@@ -134,7 +135,7 @@ function build(e) {
     shape.mirror = (i, t) => { if (i >= ms.p.length) return o4(x0 + rn[i][0] * mw, mir.base + rn[i][1] * fs * 0.5, 0, 0); const q = ms.p[i], dy = (fs * 0.80 - q[1]) * 0.80, k = clamp(dy / (fs * 0.66)); return o4(x0 + q[0] + Math.sin(dy * 0.13 - t * 2.1) * (1 + k * 6) + (rn[i][0] - 0.5) * k * 7, mir.base + dy + fs * 0.035, ms.r * (1 - k * 0.35), (1 - k * 0.62) * (rn[i][3] < 0.12 + k * 0.34 ? 0.10 : 0.9)); }; }
   panes = [...says.slice(1, 3).map(box), job.box, box(says[3]), ...mir.box, cra.box, ...says.slice(4).map(box)]; panes[3].flip = true;
   icons.forEach(q => { const r = q.e.getBoundingClientRect(), b = $("#love").getBoundingClientRect(); q.x = r.left - b.left + x0 + r.width / 2; q.y = r.top - b.top + says[1].top + r.height / 2; q.r = r.width * 0.5; });
-  { const r = $("nav").getBoundingClientRect(); G.U.bar.value.x = Math.max(r.bottom, document.querySelector("header div").getBoundingClientRect().bottom) * 1.95; G.U.feather.value.set(clamp(W * 0.082, 60, 150), small ? 74 : clamp(W * 0.105, 110, 190)); } const e0 = says.at(-1); links.forEach(a => { const c = a.querySelector("b"), l = a.lastElementChild; a._x = x0 + l.offsetLeft - a.offsetLeft + l.offsetWidth; const cr = c.getBoundingClientRect(); a._y = e0.top + cr.top - e0.el.getBoundingClientRect().top + cr.height / 2; });
+  { const r = $("nav").getBoundingClientRect(); G.U.bar.value.x = Math.max(r.bottom, document.querySelector("header div").getBoundingClientRect().bottom) * 1.95; } barsEl.forEach(e => e.style.height = `${Math.ceil(small ? H * 0.105 : clamp((H - W / 2.39) / 2, H * 0.10, H * 0.17))}px`); const e0 = says.at(-1); links.forEach(a => { const c = a.querySelector("b"), l = a.lastElementChild; a._x = x0 + l.offsetLeft - a.offsetLeft + l.offsetWidth; const cr = c.getBoundingClientRect(); a._y = e0.top + cr.top - e0.el.getBoundingClientRect().top + cr.height / 2; });
 }
 const o4 = (() => { const o = [0, 0, 0, 0]; return (x, y, r, a) => { o[0] = x; o[1] = y; o[2] = r; o[3] = a; return o; }; })();
 const mod = (a, n) => ((a % n) + n) % n, inIce = (x, y) => { const h = ramp(y, G.U.bar.value.x * 0.49, G.U.bar.value.x * 0.85); if (pane.o < 0.01 || !h) return h; const a = Math.max(x - pane.x - pane.w, 0), b = Math.max(pane.y - y, y - pane.y - pane.h, 0); return h * (1 - pane.o * Math.exp(-(a * a + b * b) / 4900)); }; let world = 0;
@@ -186,13 +187,13 @@ const PADS = [[0, 0.16, 0.36, 0.28], [-0.36, -0.20, 0.13, 0.17], [-0.13, -0.42, 
 shape.night = (i, t) => { if (i % 3) return shape.stars(i * 7 % N, t); const n = Math.floor(i / 3), k = n % NP, r = rn[i], u = k / (NP - 1), v = u + 0.02, P = PADS[r[0] < 0.42 ? 0 : 1 + Math.floor((r[0] - 0.42) / 0.1451)], a = r[1] * 6.283, d = Math.sqrt(r[2]), sz = small ? 12 : 22, lx = (P[0] + Math.cos(a) * d * P[2]) * sz, ly = (P[1] + Math.sin(a) * d * P[3]) * sz, bx = lerp(footX, pickX, 0.35), px = u => (1 - u) * (1 - u) * footX + 2 * u * (1 - u) * bx + u * u * pickX, py = u => (1 - u) * (1 - u) * footY + 2 * u * (1 - u) * footY + u * u * pickY, h = Math.atan2(py(v) - py(u), px(v) - px(u)) + Math.PI / 2, e = k % 2 ? 1 : -1, x = px(u) + Math.cos(h) * e * sz * 0.62, y = py(u) + Math.sin(h) * e * sz * 0.62; return o4(x + Math.cos(h) * lx - Math.sin(h) * ly, y + Math.sin(h) * lx + Math.cos(h) * ly, small ? 0.8 : 1.1, ramp(pickT * 7 - k, 0, 1) * (0.25 + 0.6 * u)); };
 const FLOW = [[0, "hello"], [0.7, "hello"], [1.35, "love"], [3.2, "love"], [3.7, "snow"], [5.0, "snow"], [5.6, "flies"], [WHEEL[0] - 0.05, "flies"], [WHEEL[0] + 0.12, "j0"], ...[1, 2, 3, 4, 5].flatMap(k => [[WHEEL[0] + one * k - 0.17, "j" + JOBS[k - 1].fig], [WHEEL[0] + one * k + 0.17, "j" + JOBS[k].fig]]), [WHEEL[1] - 0.12, "j" + JOBS[5].fig], [12.0, "flies"], [13.5, "flies"], [14.3, "mirror"], [15.2, "mirror"], [15.7, "f0"], ...[1, 2, 3, 4].flatMap(k => [[MIR[2] + fn * k - 0.18, "f" + (k - 1)], [MIR[2] + fn * k + 0.22, "f" + k]]), [20.5, "f4"], [21.0, "flies"], [CR[0] - 0.25, "flies"], [CR[0] + 0.12, "c0"], ...[1, 2, 3].flatMap(k => [[CR[0] + cr1 * k - 0.16, "c" + (k - 1)], [CR[0] + cr1 * k + 0.16, "c" + k]]), [CR[1] - 0.12, "c3"], [28.4, "stars"], [29.7, "stars"], [30.3, "night"], [99, "night"]];
 function crowd(s, t, wd) {
-  clock = t; JOBS.forEach((j, i) => jk[j.fig] = clamp((s - WHEEL[0]) / one - i)); ck.forEach((_, i) => ck[i] = clamp((s - CR[0]) / cr1 - i)); const [fa, fb, fk] = seg(FLOW, s), f0 = shape[fa[1]], f1 = shape[fb[1]], same = fa[1] === fb[1], hi = fa[1] === "hello", sharp = hi ? (same ? ramp(S.form, 0.72, 1) : 1 - ramp(fk, 0, 0.10)) : 0, all = S.form * (1 - veil.k) * (1 - wd * (s < 1 ? 0.85 : 0));
+  clock = t; JOBS.forEach((j, i) => jk[j.fig] = clamp((s - WHEEL[0]) / one - i)); ck.forEach((_, i) => ck[i] = clamp((s - CR[0]) / cr1 - i)); const [fa, fb, fk] = seg(FLOW, s), f0 = shape[fa[1]], f1 = shape[fb[1]], same = fa[1] === fb[1], hi = fa[1] === "hello", sharp = hi ? (same ? ramp(S.form, 0.72, 1) : 1 - ramp(fk, 0, 0.10)) : 0, all = S.form * (1 - film.hush) * (1 - wd * (s < 1 ? 0.85 : 0));
   for (let i = 0; i < N; i++) { const a = f0(i, t); let x = a[0], y = a[1], r = a[2], o = a[3]; if (hi) o *= 1 - sharp; if (!same) { const oa = o, b = f1(i, t), d = rn[i][3] * 0.42, q = ramp(fk, d, d + 0.58); if (q > 0) { const w = Math.sin(q * Math.PI); x = lerp(x, b[0], q) + Math.sin(rn[i][0] * 21 + q * 3) * w * W * 0.035; y = lerp(y, b[1], q) + Math.cos(rn[i][1] * 21 + q * 3) * w * H * 0.05 - w * 12; r = Math.max(lerp(r, b[2], q), w * 0.9); o = Math.max(lerp(o, b[3], q), w * 0.5 * Math.max(oa, b[3])); } } dp[i * 3] = x; dp[i * 3 + 1] = y; da[i * 2] = r; da[i * 2 + 1] = o * all; }
   dotG.attributes.position.needsUpdate = dotG.attributes.a.needsUpdate = true;
 }
 
 /* ── Every frame ── */
-const S = { s: 0, form: 0 }; let sL = 0, D = 0, ph = 0, run = 0, still2 = 1, way = 1, face = 1, vS = 0, vT = 0, lastS = 0, jump = 0, gust = 0, gustV = 0, pet = 0, side = 0, tall = 0, wet = 0; const col = new THREE.Color(), tmp = new THREE.Color(), dirV = new THREE.Vector3(), scaleY = new THREE.Matrix4().makeScale(1, -1, 1), size2 = new THREE.Vector2(), up1 = new THREE.Vector3(0, 1, 0), at = { yaw: 0, nod: 0, ex: 0, ey: 0 };
+const S = { s: 0, form: 0 }; let sL = 0, D = 0, ph = 0, run = 0, still2 = 1, vS = 0, vT = 0, lastS = 0, jump = 0, gust = 0, gustV = 0, pet = 0, side = 0, tall = 0, wet = 0; const col = new THREE.Color(), tmp = new THREE.Color(), dirV = new THREE.Vector3(), scaleY = new THREE.Matrix4().makeScale(1, -1, 1), size2 = new THREE.Vector2(), up1 = new THREE.Vector3(0, 1, 0), at = { yaw: 0, nod: 0, ex: 0, ey: 0 };
 /* Hands: the pointer strokes Musu, a drag on the empty view turns the camera */
 const ptr = { x: 0, y: 0, on: false, down: false, px: 0, py: 0 }, view = { x: 0, y: 0, vx: 0, vy: 0, wide: 0 }, ray = new THREE.Raycaster(), nd = new THREE.Vector2(), stage = $("#view");
 const aim = e => { ptr.x = e.clientX / innerWidth * 2 - 1; ptr.y = 1 - e.clientY / innerHeight * 2; ptr.on = true; };
@@ -206,29 +207,53 @@ const singles = () => [L.skin.material, A.trees.material, A.peaks.material, ...L
 /* Along the path, easing in and out of every walk */
 const glide = k => { const a = 0.14, v = 1 / (1 - a); return k < a ? v * k * k / (2 * a) : k > 1 - a ? 1 - v * (1 - k) ** 2 / (2 * a) : v * (k - a / 2); };
 const inLeap = x => x > LEAPS[0] && x < LEAPS[1], [JA, JB] = [21.3, 30], leapX = q => { const l = JB - JA; return q < 0.12 ? 0 : q < 0.20 ? 0.25 * ((q - 0.12) / 0.08) ** 2 : q < 0.82 ? 0.25 + (l - 0.85) * (q - 0.20) / 0.62 : l - 0.6 * (1 - (q - 0.82) / 0.18) ** 2; };
-const where = x => { if (inLeap(x)) { const q = (x - LEAPS[0]) / (LEAPS[1] - LEAPS[0]); return way > 0 ? JA + leapX(q) : JB - leapX(1 - q); } const [a, b, k] = seg(PATH, x); return lerp(a[1], b[1], glide(k)); };
+const where = x => { if (inLeap(x)) return JA + leapX((x - LEAPS[0]) / (LEAPS[1] - LEAPS[0])); const [a, b, k] = seg(PATH, x); return lerp(a[1], b[1], glide(k)); };
+/* Musu only ever walks forward. Scrolling back never turns it round: it holds its ground, and the film cuts (see backward) */
+const FROM = [-1, 5.15, 13.45, 23.15, 29.55], UPTO = [3.05, 11.75, 21.45, 28.05, 99], chapter = x => { let c = 0; while (c < 4 && x >= FROM[c + 1] - 0.001) c++; return c; };
+const stopAt = x => { let i = 0; while (i < PATH.length - 2 && (x >= PATH[i + 1][0] || PATH[i + 1][1] === PATH[i][1])) i++; while (i < PATH.length - 2 && PATH[i + 2][1] !== PATH[i + 1][1]) i++; return PATH[i + 1][1]; };
+const ground = x => { const c = chapter(x); if (inLeap(x)) return LEAPS[0]; return x <= UPTO[c] + 0.12 ? (c === 3 ? x : Math.min(x, c ? FROM[c] : 0)) : x; };
 function follow(s, dt) {
-  const d = dt / 1000, before = D; if (window.__snap || quiet) { sL = quiet && inLeap(s) ? (s < 22.1 ? LEAPS[0] : LEAPS[1]) : s; way = face = 1; D = where(sL); ph = D / strideOf(0); run = 0; still2 = window.__snap && Math.abs(where(sL + 0.01) - D) > 0.005 ? 0 : 1; jump = 0; return 0; }
+  const d = dt / 1000, before = D; if (window.__snap || quiet) { sL = quiet && inLeap(s) ? (s < 22.1 ? LEAPS[0] : LEAPS[1]) : s; D = where(sL); ph = D / (strideOf(0) * GROW); run = 0; still2 = window.__snap && Math.abs(where(sL + 0.01) - D) > 0.005 ? 0 : 1; jump = 0; return 0; }
   /* A very long jump down the page: Musu turns to dust, and forms again at the new place */
-  if (jump > 0) { jump += d; if (jump > 0.45 && jump - d <= 0.45) { sL = Math.max(0, s - Math.sign(s - sL) * 0.25); if (inLeap(sL) || inLeap(s)) sL = s < 21.75 ? LEAPS[0] : LEAPS[1]; D = where(sL); face = way = 1; L.reset(); } if (jump > 1.5) jump = 0; if (jump < 0.45) return 0; } else if (Math.abs(s - sL) > 4.5) jump = 0.001;
-  const q = (sL - LEAPS[0]) / (LEAPS[1] - LEAPS[0]), qq = way > 0 ? q : 1 - q; let goal = s; if (inLeap(sL) && qq > 0.17) goal = way > 0 ? LEAPS[1] + 0.001 : LEAPS[0] - 0.001; /* never stop in the air: wait on this bank, or land on the other */ else if (inLeap(s)) goal = s < (sL >= LEAPS[1] ? 21.6 : 21.75) ? LEAPS[0] : LEAPS[1];
-  let g = goal - sL; const slope = inLeap(sL) ? 0 : Math.abs(where(sL + 0.02) - where(sL - 0.02)) / 0.04, late = 1 + Math.max(0, Math.abs(g) - 1.1) * 0.9, back = g < (face < 0 ? -0.004 : -0.05) && (slope > 0.3 || (sL <= LEAPS[1] + 0.05 && sL >= LEAPS[1] - 0.001));
-  const want = inLeap(sL) ? way : back ? -1 : g > 0.01 || slope < 0.3 || still2 > 0.9 ? 1 : face < 0 ? -1 : 1; face += clamp(want - face, -d / 0.38, d / 0.38);
-  let cap = inLeap(sL) ? (LEAPS[1] - LEAPS[0]) / 1.55 : slope > 0.3 ? Math.min(4.6 * Math.min(late, 1.55) / slope, 3) : 1.9 * late; if (want * face < 0.2 && slope > 0.3) cap *= 0.08; let to = inLeap(sL) && qq > 0.17 ? Math.sign(g) * cap : clamp(g * 4, -cap, cap); /* Two soft steps, so weight shifts before speed does */ vT += (to - vT) * (1 - Math.exp(-d * (inLeap(sL) ? 40 : 19))); vS += (vT - vS) * (1 - Math.exp(-d * (inLeap(sL) ? 22 : 17)));
-  let next = sL + vS * d; if (Math.abs(g) < 0.0004) next = goal; if (sL <= LEAPS[0] && next > LEAPS[0]) way = 1; if (sL >= LEAPS[1] && next < LEAPS[1]) { if (face > -0.9) { next = LEAPS[1]; vS = vT = 0; } else way = -1; } sL = clamp(next, 0, TOTAL); D = where(sL);
-  const v = (D - before) / Math.max(d, 0.004), sp = inLeap(sL) ? 0 : Math.abs(v); run += (ramp(sp, 2.3, 4.4) + 0.5 * ramp(sp, 4.4, 7) - run) * (1 - Math.exp(-d * 3)); if (!inLeap(sL)) ph += Math.abs(D - before) / strideOf(run); still2 += ((sp < 0.12 ? 1 : 0) - still2) * (1 - Math.exp(-d * (sp < 0.12 ? 3.2 : 9))); return v;
+  if (jump > 0) { jump += d; if (jump > 0.45 && jump - d <= 0.45) { sL = Math.max(0, s - 0.25); if (inLeap(sL) || inLeap(s)) sL = s < 21.75 ? LEAPS[0] : LEAPS[1]; D = where(sL); L.reset(); G.keep(); film.fade = 1; gsap.to(film, { fade: 0, duration: 0.8, ease: "sine.inOut" }); } if (jump > 1.5) jump = 0; if (jump < 0.45) return 0; } else if (s - sL > 4.5) jump = 0.001;
+  const q = (sL - LEAPS[0]) / (LEAPS[1] - LEAPS[0]), flying = inLeap(sL) && q > 0.17; let goal = Math.max(s, ground(sL)); if (flying) goal = LEAPS[1] + 0.001; /* never stop in the air */ else if (inLeap(s)) goal = s < 21.75 ? LEAPS[0] : LEAPS[1]; if (!flying) goal = Math.max(goal, ground(sL));
+  const g = goal - sL, slope = inLeap(sL) ? 0 : Math.abs(where(sL + 0.02) - where(sL - 0.02)) / 0.04, late = 1 + Math.max(0, Math.abs(g) - 1.1) * 0.9;
+  const cap = inLeap(sL) ? (LEAPS[1] - LEAPS[0]) / 1.55 : slope > 0.3 ? Math.min(4.5 * Math.min(late, 1.45) / slope, 3) : 1.9 * late, brake = slope > 0.3 ? Math.sqrt(2 * 6 / slope * Math.abs(g)) : 99, lim = Math.min(cap, brake), to = flying ? cap : clamp(g * 3.4, -lim, lim); /* Two soft steps, so weight shifts before speed does */ vT += (to - vT) * (1 - Math.exp(-d * (inLeap(sL) ? 40 : 9))); vS += (vT - vS) * (1 - Math.exp(-d * (inLeap(sL) ? 22 : 11)));
+  let next = sL + vS * d; if (Math.abs(g) < 0.0004) next = goal; if (!flying) next = Math.max(next, ground(sL)); /* and a real body can only gather speed so fast */ if (!inLeap(sL) && !inLeap(next)) { const v1 = (where(next) - D) / Math.max(d, 0.004), most = Math.min(vD + 9 * d, 0.18 + Math.sqrt(2 * 6.5 * Math.max(0, stopAt(sL) - D))); if (v1 > most && v1 > 0) { const k = most / v1; next = sL + (next - sL) * k; vS *= Math.max(k, 0.9); } } sL = clamp(next, 0, TOTAL); D = where(sL);
+  const v = (D - before) / Math.max(d, 0.004), sp = inLeap(sL) ? 0 : Math.abs(v) / GROW; vD = Math.max(0, v); run += (ramp(sp, 2.3, 4.4) + 0.5 * ramp(sp, 4.4, 7) - run) * (1 - Math.exp(-d * 3)); if (!inLeap(sL)) ph += Math.abs(D - before) / (strideOf(run) * GROW); still2 += ((sp < 0.12 ? 1 : 0) - still2) * (1 - Math.exp(-d * (sp < 0.12 ? 3.2 : 9))); return v;
 }
-/* A short cut from anywhere to anywhere. veil: 0 clear, 1 nothing but mist */
-const veil = { k: 0, to: null }, LEAD = [[0, 0.01, 0], [4.9, 6.2, 0.55], [13.7, 15.2, 0.75], [29.9, 99, 0.9]], wordsEl = $(".words");
+/* ── The cut ──
+   Going back is never a walk in reverse. The bars close, the camera pulls away to a wide shot, and that shot dissolves into the
+   earlier place, where the camera is already moving in. While it lasts, snow and sparks run backwards.
+   pull: 0 the scene's own framing, 1 the wide shot. hush: how far the words have gone. bars: letterbox. */
+const film = { on: false, to: 0, pull: 0, hush: 0, fade: 0, bars: 0, hold: false, back: 0, t: 0 }, LEAD = [[0, 0.01, 0], [4.9, 6.2, 0.55], [13.7, 15.2, 0.75], [23, 28, 0.5], [29.9, 99, 0.9]], wordsEl = $(".words"), barsEl = [...document.querySelectorAll(".bar35")], placeEl = $("#place");
+const PLACES = [[3.3, "The mountain"], [11.9, "The forest"], [21.6, "The lake"], [28.6, "The open plain"], [99, "Nightfall"]], placeOf = s => PLACES.find(([a]) => s < a)[1]; let lastWheel = 0, lastDown = 0, lastHand = 0;
 function hop(to) {
-  if (Math.abs(to - S.s) < 0.9 || quiet) { lenis.scrollTo(toPx(to), { duration: quiet ? 0 : 1, immediate: quiet }); return; }
-  const fresh = veil.to === null; veil.to = to; if (!fresh) return; lenis.stop(); gsap.killTweensOf(veil);
-  gsap.to(veil, { k: 1, duration: 0.34, ease: "power2.in", onComplete: () => { const s = veil.to, lead = (LEAD.find(([a, b]) => s >= a && s <= b) || [0, 0, 0])[2]; veil.to = null; lenis.start(); lenis.scrollTo(toPx(s), { immediate: true, force: true }); S.s = lastS = s; sL = s - lead; D = where(sL); vS = vT = jump = gust = gustV = 0; face = way = 1; view.x = view.y = view.vx = view.vy = 0; inkV = inkAt(s); L.reset(); gsap.to(veil, { k: 0, duration: 0.75, ease: "power2.out", delay: 0.05 }); } });
+  if (quiet) { lenis.scrollTo(toPx(to), { immediate: true }); return; }
+  if (!film.on && Math.abs(to - S.s) < 0.9 && chapter(to) === chapter(sL)) { lenis.scrollTo(toPx(to), { duration: 1 }); return; }
+  film.to = to; if (film.on) return; film.on = film.hold = true; film.back = to < S.s ? 1 : 0; lenis.stop(); gsap.killTweensOf(film);
+  placeEl.textContent = `${film.back ? "Earlier" : "Later"}. ${placeOf(to)}.`;
+  gsap.to(film, { hush: 1, duration: 0.26, ease: "power1.out" }); gsap.to(film, { pull: 1, duration: 0.72, ease: "power2.in", onComplete: () => {
+    const s = film.to; placeEl.textContent = `${film.back ? "Earlier" : "Later"}. ${placeOf(s)}.`; G.keep(); film.fade = 1; film.t = performance.now(); const lead = film.back && s < 22 ? 0 : (LEAD.find(([a, b]) => s >= a && s <= b) || [0, 0, 0])[2];
+    lenis.start(); lenis.scrollTo(toPx(s), { immediate: true, force: true }); lenis.stop(); S.s = lastS = s; prevY = bend(s, 0, 1); sL = s - lead; D = where(sL); vS = vT = jump = gust = gustV = run = 0; still2 = lead ? 0 : 1; view.x = view.y = view.vx = view.vy = 0; inkV = inkAt(s); L.reset();
+    gsap.to(film, { fade: 0, duration: 0.95, ease: "sine.inOut" }); gsap.to(film, { pull: 0, duration: 2.0, ease: "power3.out" }); gsap.to(film, { hush: 0, duration: 0.7, ease: "power1.out", delay: 0.72 }); gsap.delayedCall(0.95, () => { film.on = false; film.back = 0; });
+  } });
 }
-const lights2 = { d: C("#F3F5F4"), n: C("#0B1716"), l: C("#F6F1E6"), p: C("#2A1719"), z: C("#0A1122") };
-let inkV = 0;
+/* The scroll stays closed until the hand, or the glide of a trackpad, has stopped pushing back */
+addEventListener("wheel", e => { const n = performance.now(); if (e.deltaY < 0) lastWheel = n; else if (e.deltaY > 0) lastDown = n; lastHand = n; }, { passive: true }); ["touchmove", "keydown"].forEach(n => addEventListener(n, () => { lastHand = performance.now(); }, { passive: true }));
+addEventListener("keydown", e => { if (e.target.closest?.("input,textarea") || e.metaKey || e.ctrlKey || e.altKey) return; if (e.key === "Home" && S.s > 0.9) { e.preventDefault(); hop(0); } });
+const release = () => { if (!film.hold || !film.t) return; const n = performance.now(), e = n - film.t; if (e > 420 && (n - lastWheel > 130 || lastDown > lastWheel || e > 1700)) { film.hold = false; film.t = 0; lenis.start(); } };
+/* Scrolling back. Inside a scene the words simply go back, so a line can be read again. Leave the scene, or keep pushing, and the film cuts */
+const OPEN = [2.75, 5.45, 14.8, 23.86, 30.6], LATE = [2.75, 11.1, 20.3, 27.2]; let acc = 0, idle = 0, prevY = 0;
+function backward(s, dt) {
+  const y = bend(s, 0, 1), dy = y - prevY; prevY = y; if (film.on || quiet) { acc = 0; return; } if (dy < -1e-5) { acc -= dy; idle = 0; } else { idle += dt; if (idle > 260 || dy > 1e-5) acc = 0; }
+  if (s > sL - 0.05 || jump > 0 || (inLeap(sL) && sL > LEAPS[0] + 0.2)) return; const c = chapter(sL), gone = sL > UPTO[c] + 0.12; let to = null;
+  if (gone) { if (s < sL - 0.35) to = LATE[c]; } else if (c && s < FROM[c] - 0.06) to = OPEN[c - 1]; else if (acc > 1.9 && s - OPEN[c] > 0.9) to = OPEN[c];
+  if (to === null) return; if (performance.now() - lastHand > 1600) { /* the scroll bar itself: go where it was let go */ if (idle < 200) return; to = s; } hop(to);
+}
+let inkV = 0, wt = 0, vD = 0; /* how much of the fur this computer can carry */ let lean = 1, leanTo = 1;
 function frame(t, dt = 16.7) {
-  const s0 = S.s, d = dt / 1000, snap = window.__snap; follow(s0, dt); const s = sL; world = D;
+  const s0 = S.s, d = dt / 1000, snap = window.__snap; if (!snap) { backward(s0, dt); release(); } follow(s0, dt); wt += d * (film.back ? -5 : 1); const s = sL; world = D;
   const ds = (s0 - lastS) / Math.max(d, 0.004); lastS = s0;
   { const w = clamp(ds * 0.22, -0.5, 0.5); gustV += ((w - gust) * 42 - gustV * 11) * Math.min(d, 0.03); gust += gustV * Math.min(d, 0.03); if (snap) gust = gustV = 0; } const br = s < 4 ? 0.20 : s < 12 ? 0.02 : s < 22.8 ? 0.07 : s < 28.5 ? 0.15 : 0.12; L.uni.wind.value.set(-br - gust * 0.6, Math.abs(gust) * 0.06, gust * 0.12);
 
@@ -243,9 +268,9 @@ function frame(t, dt = 16.7) {
 
   /* The leopard */
   const wk = walkPose(ph, run, still2), P = n => n === "walk" ? wk : POSES[n], [aa, ab, ak] = seg(ACT, s), leaping = inLeap(s); let pose, hop = 0;
-  if (leaping) { let q = (s - LEAPS[0]) / (LEAPS[1] - LEAPS[0]); if (way < 0) q = 1 - q; pose = leapPose(q, way > 0 ? POSES.stand : wk, way > 0 ? wk : POSES.stand); const u = clamp((q - 0.2) / 0.62); hop = 1.15 * 4 * u * (1 - u); } else pose = aa[1] === ab[1] ? P(aa[1]) : stepMix(P(aa[1]), P(ab[1]), ak);
+  if (leaping) { let q = (s - LEAPS[0]) / (LEAPS[1] - LEAPS[0]); pose = leapPose(q, POSES.stand, wk); const u = clamp((q - 0.2) / 0.62); hop = 1.15 * 4 * u * (1 - u); } else pose = aa[1] === ab[1] ? P(aa[1]) : stepMix(P(aa[1]), P(ab[1]), ak);
   const [ca, cb, ck] = seg(CAM, s), c = ca.map((x, i) => lerp(x, cb[i], ramp(ck, 0, 1))), drinking = ramp(s, 13.6, 13.9) * (1 - ramp(s, 20.9, 21.05));
-  L.group.position.set(D, hop, 0); const tn = 0.5 - 0.5 * Math.cos((1 - face) / 2 * Math.PI); L.group.rotation.y = tn * Math.PI; if (tn > 0) { L.group.position.x += -0.28 + 0.28 * Math.cos(tn * Math.PI); L.group.position.z += -0.28 * Math.sin(tn * Math.PI); } L.group.updateMatrixWorld(true);
+  L.group.position.set(D, hop, 0); L.group.updateMatrixWorld(true);
   /* Where Musu looks: the pointer, a link, or straight ahead */
   let want = 0, wx = 0, wy = 0; const head = L.muzzle().applyMatrix4(L.group.matrixWorld); if (pick && s > 29.6) { nd.set(pick._x / W * 2 - 1, 1 - pick._y / H * 2); want = 1; } else if (ptr.on) { nd.set(ptr.x, ptr.y); want = drinking > 0.5 || leaping ? 0.25 : still2 > 0.6 ? 1 : 0.45; }
   /* With nobody at the pointer it looks for itself: at you, at the words, down the path */
@@ -257,30 +282,31 @@ function frame(t, dt = 16.7) {
   if (!quiet && !snap) { if (s > 5.72 && !wet) { wet = 1; life.shakeNow(); } if (s < 4.6) wet = 0; }
   const B = life.step(t, snap || quiet ? 0 : d, { moving: 1 - still2, look: turnTo, heed: want * ramp(Math.abs(turnTo - at.yaw), 0.05, 0.4), pet, drink: drinking, effort: clamp(run) * (1 - still2), leap: leaping ? 1 : 0 });
   /* Eyes get there first, the head follows */
-  const ke = snap ? 1 : 1 - Math.exp(-d * 26); at.ex += ((want ? clamp(wx - c[7] - at.yaw, -0.62, 0.62) : 0) - at.ex) * ke; at.ey += ((want ? clamp(wy - at.nod, -0.35, 0.35) : 0) - at.ey) * ke; const gx = at.ex + B.eyeX, gy = at.ey + B.eyeY;
+  const ke = snap ? 1 : 1 - Math.exp(-d * 26); at.ex += ((want ? clamp(wx - c[7] - at.yaw, -0.30, 0.30) : 0) - at.ex) * ke; at.ey += ((want ? clamp(wy - at.nod, -0.20, 0.16) : 0) - at.ey) * ke; const gx = at.ex + B.eyeX, gy = at.ey + B.eyeY;
   L.pose(pose, { t, dt: snap ? 0 : d, yaw: c[7] + at.yaw, nod: c[8] + at.nod + B.nod + pet * 0.07, tilt: pet * 0.12, floor: 0, life: B }); L.look.gaze.value.set(Math.cos(gx) * Math.cos(gy), Math.sin(gy), -Math.sin(gx) * Math.cos(gy)); L.look.lid.value = snap ? 0 : B.lid;
   const fj = jump > 0 ? (jump < 0.45 ? 1 - ramp(jump, 0, 0.42) : ramp(jump, 0.5, 1.5)) : 1; L.uni.form.value = Math.min(S.form, fj); L.face.visible = L.uni.form.value > 0.86; L.group.updateMatrixWorld(true); L.trail(snap || quiet ? 0 : d);
   L.tongue.visible = B.lap > 0.02; if (L.tongue.visible) { L.tongue.position.copy(L.mouth()); L.tongue.scale.set(0.015, 0.012 + 0.034 * B.lap, 0.018); L.tongue.position.y -= 0.030 * B.lap; }
-  L.face.userData.whiskers.rotation.x = B.sniff * 0.05; U.lap.value = Math.max(0, U.lap.value + ((B.lap > 0.05 ? 0.95 : 0) - U.lap.value) * Math.min(1, d * 1.6)); U.muzzle.value.copy(head); if (leaping) { U.lap.value = 0.5; U.muzzle.value.set(JA + 0.4, 0, 0); }
+  L.face.userData.whiskers.rotation.x = B.sniff * 0.05; L.face.userData.whiskers.material.color.copy(U.key.value).multiplyScalar(0.55).add(U.sky.value); U.lap.value = Math.max(0, U.lap.value + ((B.lap > 0.05 ? 0.95 : 0) - U.lap.value) * Math.min(1, d * 1.6)); U.muzzle.value.copy(head); if (leaping) { U.lap.value = 0.5; U.muzzle.value.set(JA + 0.4, 0, 0); }
 
   /* Camera: the scene's own framing, how far you have turned it, and a little depth from the pointer */
   const ek = snap ? 0 : 1 - Math.exp(-d * 2.2); side += ((ptr.on && !coarse ? ptr.x : 0) - side) * ek; tall += ((ptr.on && !coarse ? ptr.y : 0) - tall) * ek;
   const free = Math.max(1 - ramp(s, 2.9, 3.6), ramp(s, 29.6, 30.2)), lim = lerp(0.52, 99, free); if (!ptr.down) { view.x += view.vx; view.y += view.vy; view.vx *= Math.exp(-d * 3.2); view.vy *= Math.exp(-d * 5); const pull = Math.min(Math.abs(ds) * 1.6, 5) * d + (free < 0.5 ? d * 0.5 : 0); if (Math.abs(ds) > 0.05) view.x = Math.atan2(Math.sin(view.x), Math.cos(view.x)); view.x -= view.x * Math.min(1, pull); view.y -= view.y * Math.min(1, pull + d * 0.2); } if (Math.abs(view.x) > lim) { view.x = clamp(view.x, -lim, lim); view.vx = 0; } view.y = clamp(view.y, -0.03, 0.42); const turned = Math.abs(Math.atan2(Math.sin(view.x), Math.cos(view.x))); view.wide += (((ptr.down ? 1 : 0) + ramp(turned, 0.15, 0.7) > 0.5 ? free : 0) - view.wide) * (1 - Math.exp(-d * 2.6));
-  const wd = view.wide, az = (90 - c[1] - at.yaw * 3) * Math.PI / 180 - view.x - side * 0.030, el = c[2] * Math.PI / 180 + view.y + wd * 0.05 + tall * 0.010, far = c[3] * (small ? 1.62 : Math.max(1, 1.6 / (W / H))) * (1 + wd * 0.75), cy = c[5] + hop * 0.42; cam.position.set(D + c[4] - 0.12 + Math.sin(az) * Math.cos(el) * far, cy + Math.sin(el) * far, Math.cos(az) * Math.cos(el) * far); cam.lookAt(D + c[4] - 0.12, cy, 0); L.density(small ? far * 0.8 : far);
-  if (small) cam.setViewOffset(W, H, -W * lerp(0.14, 0.27, ramp(-c[1], 58, 76)) * (1 - wd), -H * lerp(0.255 - 0.04 * (1 - ramp(s, 0.8, 2.4)), 0.12, wd), W, H); else cam.setViewOffset(W, H, -W * c[6] * (1 - wd * 0.45), -H * 0.045, W, H); cam.updateMatrixWorld(); U.sun.value.set((s < 13 ? 0.24 : 0.16) + view.x * 1.1, small ? 0.40 : 0.47); U.tilt.value = -view.y * 1.1; U.spin.value = -view.x * 1.4;
+  const wd = view.wide, pl = film.pull, live = snap || quiet ? 0 : 1, az = (90 - c[1] - at.yaw * 3) * Math.PI / 180 - view.x - side * 0.030 + pl * 0.20 + live * 0.007 * Math.sin(t * 0.17), el = c[2] * Math.PI / 180 * (1 - pl * 0.5) + view.y + wd * 0.05 + tall * 0.010, far = c[3] * (small ? 1.62 : Math.max(1, 1.6 / (W / H))) * (1 + wd * 0.75) * (1 + pl * 0.95) * (1 + film.bars * 0.14) * (1 + live * 0.010 * Math.sin(t * 0.21)), cy = c[5] + hop * 0.42 + pl * 0.35; cam.position.set(D + c[4] - 0.12 + Math.sin(az) * Math.cos(el) * far, cy + Math.sin(el) * far, Math.cos(az) * Math.cos(el) * far); cam.lookAt(D + c[4] - 0.12, cy, 0); lean += (leanTo - lean) * Math.min(1, d * 1.6); L.density(small ? far * 0.8 : far, lean);
+  if (small) cam.setViewOffset(W, H, -W * lerp(0.14, 0.27, ramp(-c[1], 58, 76)) * (1 - wd), -H * (lerp(0.255 - 0.04 * (1 - ramp(s, 0.8, 2.4)), 0.12, wd) - 0.075 * film.bars), W, H); else cam.setViewOffset(W, H, -W * c[6] * (1 - wd * 0.45) * (1 - pl * 0.25), -H * (0.045 - 0.075 * film.bars), W, H); cam.updateMatrixWorld(); U.sun.value.set((s < 13 ? 0.24 : 0.16) + view.x * 1.1, small ? 0.40 : 0.47); U.tilt.value = -view.y * 1.1; U.spin.value = -view.x * 1.4;
   /* Paw prints start at Musu's feet */
-  if (s0 > 29.4) { dirV.set(D + 0.3, 0.02, 0).project(cam); footX = (dirV.x * 0.5 + 0.5) * W - (small ? 30 : 60); footY = (0.5 - dirV.y * 0.5) * H + (small ? 6 : 14); if (small) { footX = W * 0.3; footY = H * 0.96; } const b = pick || links[3], k2 = snap ? 1 : 1 - Math.exp(-d * 5); /* clear of the longest row, so no print covers a name */ pickX += (Math.max(...links.map(a => a._x)) + (small ? 16 : 34) - pickX) * k2; pickY += (b._y - pickY) * k2; pickT = snap ? 9 : pickT + d; } else pickT = 0;
+  if (s0 > 29.4) { dirV.set(D + 0.3, 0.02, 0).project(cam); footX = (dirV.x * 0.5 + 0.5) * W - (small ? 30 : 60); footY = (0.5 - dirV.y * 0.5) * H + (small ? 6 : 14); if (small) { footX = W * 0.10; footY = H * 0.94; } const b = pick || links[3], k2 = snap ? 1 : 1 - Math.exp(-d * 5); /* clear of the longest row, so no print covers a name */ pickX += (Math.max(...links.map(a => a._x)) + (small ? 16 : 34) - pickX) * k2; pickY += (b._y - pickY) * k2; pickT = snap ? 9 : pickT + d; } else pickT = 0;
 
-  /* Calm air behind the words */
-  air0(s0); const g = G.U; g.pane.value.set(pane.x, pane.y, pane.w, pane.h); g.o.value = pane.o * (1 - wd * 0.92) * S.form; g.bar.value.y = lerp(0.74, 0.96, ink) * S.form * (1 - wd); g.topK.value = lerp(0.5, 0.94, ink); const T = lights2, warm = ramp(s, 22.1, 22.5) * (1 - ramp(s, 28.2, 28.8)), day = s < 8 ? T.d : T.l, dark = s < 14 ? T.n : T.z; g.tint.value.copy(day).lerp(tmp.copy(dark).lerp(T.p, warm), ink); g.tk.value = lerp(0.48, small ? 0.66 + 0.16 * warm : 0.60 + 0.04 * warm, ink); g.rip.value = quiet ? 0 : pane.rip || 0; g.time.value = t % 100;
-  g.soft.value = (1 - ramp(s0, 0.6, 1.2)) * (1 - wd) * 0.92; g.softC.value.set("#E6ECEE"); g.mist.value = jump > 0 ? ramp(jump, 0.1, 0.42) * (1 - ramp(jump, 0.5, 0.95)) : 0; if (veil.k > 0) g.mist.value = Math.max(g.mist.value, veil.k); g.mistC.value.copy(U.fogC.value);
+  /* The light the words are read by */
+  air0(s0); const g = G.U; g.pane.value.set(pane.x, pane.y, pane.w, pane.h); g.o.value = pane.o * (1 - wd * 0.92) * S.form * (1 - film.hush); g.bar.value.y = S.form * (1 - wd); g.ink.value = ink; g.lamp.value.copy(U.fogC.value).lerp(tmp.set("#FFFFFF"), 0.55); g.time.value = t % 100; g.soft.value = (1 - ramp(s0, 0.6, 1.2)) * (1 - wd) * (1 - film.hush); g.fade.value = film.fade; g.zoom.value = 0.94 + 0.06 * film.fade;
+  /* Letterbox: for the cuts, and for the long walks between scenes, where there is nothing to read */
+  const wide = film.on || (!quiet && !snap && BARS.some(([a, b]) => s0 > a && s0 < b)) ? 1 : 0; film.bars = snap ? 0 : film.bars + (wide - film.bars) * (1 - Math.exp(-d * 6.5)); if (film.bars < 0.002) film.bars = 0; if (barsEl[0]._k !== film.bars) { barsEl[0]._k = film.bars; barsEl.forEach(e => e.style.transform = `scaleY(${film.bars})`); document.body.classList.toggle("wide", film.bars > 0.42); } placeEl.style.opacity = ramp(film.hush, 0.5, 1);
 
   /* Draw: shadow, reflection, world, calm air, dots */
   shade.matrixAutoUpdate = false; shade.matrix.copy(L.group.matrixWorld); shade.matrixWorldNeedsUpdate = true; R.setRenderTarget(sh); R.setClearColor(0, 1); R.clear(); if (L.uni.form.value > 0.5) R.render(shadeScene, ortho);
-  if (A.water.visible && D > 13 && D < 38) { flip.projectionMatrix.copy(cam.projectionMatrix); flip.projectionMatrixInverse.copy(cam.projectionMatrixInverse); flip.matrixWorld.multiplyMatrices(scaleY, cam.matrixWorld); flip.matrixWorldInverse.copy(cam.matrixWorldInverse).multiply(scaleY); const M = singles(), n = L.fur.geometry.instanceCount, hide = [A.ground, A.water, A.rocks, A.vines, A.rays, A.haze], was = hide.map(x => x.visible); M.forEach(x => x.side = THREE.BackSide); hide.forEach(x => x.visible = false); L.fur.geometry.instanceCount = Math.floor(n * 0.35); U.res.value.set(rt.width, rt.height); R.setRenderTarget(rt); R.clear(); R.render(scene, flip); M.forEach(x => x.side = THREE.FrontSide); hide.forEach((x, i) => x.visible = was[i]); L.fur.geometry.instanceCount = n; }
+  if (A.water.visible && D > 13 && D < 38) { flip.projectionMatrix.copy(cam.projectionMatrix); flip.projectionMatrixInverse.copy(cam.projectionMatrixInverse); flip.matrixWorld.multiplyMatrices(scaleY, cam.matrixWorld); flip.matrixWorldInverse.copy(cam.matrixWorldInverse).multiply(scaleY); const M = singles(), n = L.fur.geometry.instanceCount, hide = [A.ground, A.water, A.rocks, A.vines, A.rays, A.haze], was = hide.map(x => x.visible); M.forEach(x => x.side = THREE.BackSide); hide.forEach(x => x.visible = false); L.fur.geometry.instanceCount = Math.floor(n * 0.20); U.res.value.set(rt.width, rt.height); R.setRenderTarget(rt); R.clear(); R.render(scene, flip); M.forEach(x => x.side = THREE.FrontSide); hide.forEach((x, i) => x.visible = was[i]); L.fur.geometry.instanceCount = n; }
   U.res.value.set(G.w, G.h); R.setRenderTarget(G.main); R.clear(); R.render(scene, cam); G.draw();
-  words(s0); { const o = 1 - veil.k; if (wordsEl._k !== o) { wordsEl._k = o; wordsEl.style.opacity = o === 1 ? "" : o; wordsEl.style.transition = o === 1 ? "" : "none"; } } $("#hint").style.opacity = ramp(S.form, 0.9, 1) * (1 - ramp(s0, 0.25, 0.6)) * (1 - wd);
-  crowd(s0, t, wd); dotM.uniforms.col.value.copy(col); R.setRenderTarget(null); R.render(over, ortho);
+  words(s0); { const o = 1 - film.hush; if (wordsEl._k !== o) { wordsEl._k = o; wordsEl.style.opacity = o === 1 ? "" : o; wordsEl.style.transition = o === 1 ? "" : "none"; } } $("#hint").style.opacity = ramp(S.form, 0.9, 1) * (1 - ramp(s0, 0.25, 0.6)) * (1 - wd);
+  crowd(s0, wt, wd); dotM.uniforms.col.value.copy(col); R.setRenderTarget(null); R.render(over, ortho);
 }
 
 await Promise.all(["700 200px Newsreader", "400 100px Newsreader", "500 20px 'Hanken Grotesk'", "400 20px 'Hanken Grotesk'"].map(x => document.fonts.load(x))); build(); addEventListener("resize", build);
@@ -294,11 +320,11 @@ addEventListener("pagehide", () => { try { sessionStorage.setItem(KEEP, JSON.str
 { const was = performance.getEntriesByType("navigation")[0]?.type === "back_forward" ? kept() : null, go = was ?? SPOT[location.hash.slice(1)]; if (go !== undefined) lenis.scrollTo(toPx(go), { immediate: true, force: true }); }
 const story = () => bend(clamp(lenis.animatedScroll / Math.max(1, lenis.limit)) * SCREENS, 1, 0);
 /* Draw every place once before the curtain opens, so nothing has to be prepared while you scroll */
-{ window.__snap = true; const back = story(); S.form = 1; for (const s of [0, 2, 4.2, 7, 13, 16, 22.1, 25, 29, 31, back]) { S.s = s; frame(1, 16); } R.getContext().finish(); window.__snap = false; S.s = lastS = back; vS = vT = 0; L.reset(); }
+{ window.__snap = true; const back = story(); S.form = 1; for (const s of [0, 2, 4.2, 7, 13, 16, 22.1, 25, 29, 31, back]) { S.s = s; frame(1, 16); } R.getContext().finish(); window.__snap = false; S.s = lastS = back; prevY = bend(back, 0, 1); vS = vT = 0; L.reset(); }
 document.body.classList.add("ready"); if (S.s < 0.2 && !quiet) { S.form = 0; gsap.to(S, { form: 1, duration: 3, ease: "power1.inOut", delay: 0.15 }); }
-if (location.search.includes("test")) { window.J = { S, frame, L, A, R, G, cam, TOTAL, view, ptr, lenis, toPx, life, pane, get st() { return { sL, D, ph, run, still2, face, way, pet, gust, wide: view.wide }; } }; }
-/* If a computer cannot keep up, the scene is drawn a little softer. Nothing reloads and nothing pops */
-let avg = 16, level = 1, wait = 0, was = 0, fine = false; const ease = dt => { if (fine || dt > 200) return; avg += (dt - avg) * 0.04; wait += dt; if (wait < 1400) return;
+if (location.search.includes("test")) { window.J = { S, film, hop, frame, L, A, R, G, cam, TOTAL, view, ptr, lenis, toPx, life, pane, get st() { return { sL, D, ph, run, still2, film, pet, gust, wide: view.wide }; } }; }
+/* If a computer cannot keep up, the coat thins first (fewer, thicker hairs), then the scene is drawn a little softer. Nothing reloads and nothing pops */
+let avg = 16, late = 0, up = 0, level = 1, wait = 0, was = 0, fine = false; const ease = dt => { if (fine || dt > 200) return; avg += (dt - avg) * 0.04; wait += dt; /* share of late frames over the last second or two: one hiccup does not count */ up += dt; late += ((dt > 21 ? 1 : 0) - late) * 0.015; if (leanTo === 1 && up > 3000 && late > 0.3) { leanTo = 0.6; wait = -900; } if (wait < 1400) return;
   if (was && avg > was * 0.93) { level = 1; fine = true; G.scale(1); return; } was = 0; if (avg > 20.5 && level > 0.62) { was = avg; level = Math.max(0.62, level - 0.12); G.scale(level); wait = 0; } };
 const tick = (t, dt) => { lenis.raf(t * 1000); if (window.__hold) return; ease(dt); const to = story(); S.s = coarse && !quiet ? S.s + (to - S.s) * (1 - Math.exp(-dt / 70)) : to; frame(quiet ? 2 : t, Math.min(dt, 50)); };
 gsap.ticker.lagSmoothing(0); gsap.ticker.add(tick); document.body.dataset.ready = "1";

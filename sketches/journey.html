@@ -58,6 +58,12 @@ nav a:hover,nav a:focus-visible{background-size:100% 1px}
 #mirror .f p{margin-top:10px;max-width:40ch}
 #mirror i{position:absolute;left:0;top:0;font-style:normal;font-size:1rem;opacity:0;white-space:nowrap}
 #mirror>.go{position:absolute;left:0;top:0;opacity:0;font-size:1.15em}
+/* Film bars, and the name of the place in the lower one */
+.bar35{position:absolute;left:0;right:0;height:12%;background:#000;z-index:2;transform:scaleY(0);pointer-events:none;will-change:transform}
+.bar35.up{top:0;transform-origin:50% 0}.bar35.down{bottom:0;transform-origin:50% 100%}
+#place{position:absolute;left:var(--edge);bottom:0;z-index:3;margin:0 0 clamp(18px,3.4vh,40px);color:#F6F2E8;font-family:'Newsreader',serif;font-size:1.35rem;letter-spacing:-.01em;opacity:0;pointer-events:none}
+header{transition:color .25s ease}.wide header{color:#F6F2E8}
+@media(pointer:coarse){html.lenis-stopped{overflow:hidden}}
 /* One paragraph, lit word by word, with the things themselves sitting inside it */
 #love p{font-family:'Newsreader',serif;font-size:clamp(1.3rem,1.86vw,2.2rem);line-height:1.5;letter-spacing:-.012em;max-width:none;margin:0;text-wrap:pretty}
 #love blockquote{margin-top:1.5em}
@@ -90,6 +96,7 @@ a:focus-visible{outline:2px solid currentColor;outline-offset:6px}
 <body>
 <div id="walk"><main id="view">
   <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="bar35 up" aria-hidden="true"></div><div class="bar35 down" aria-hidden="true"></div><p id="place" aria-hidden="true"></p>
   <header><div><b>AT23</b><span>Sathvik Bulusu</span></div><nav aria-label="Jump to"><a href="#start">Start</a><a href="#work">Work</a><a href="#mirror-story">Mirror</a><a href="#contact">Contact</a></nav></header>
   <div class="words">
   <h1 class="sr">Hey, I am Sathvik Bulusu. I love building products, end to end.</h1>
