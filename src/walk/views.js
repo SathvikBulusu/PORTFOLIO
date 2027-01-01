@@ -6,4 +6,4 @@ fetch("/api/visitors", counted ? {} : { method: "POST", headers: { "Content-Type
   .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
   .then(d => { if (!Number.isFinite(d.visitors)) throw new Error("no number"); save("localStorage", "at23_seen"); save("sessionStorage", "at23_visit"); return d.visitors; })
   .catch(() => 0)
-  .then(n => { if (n > 0) document.querySelectorAll(".views").forEach(e => { e.textContent = `${n.toLocaleString("en")} ${n === 1 ? "view" : "views"} so far`; }); });
+  .then(n => { if (n > 0) document.documentElement.classList.add("counted"), document.querySelectorAll(".views").forEach(e => { e.textContent = `${n.toLocaleString("en")} ${n === 1 ? "view" : "views"}`; }); });

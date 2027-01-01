@@ -26,7 +26,7 @@ html{overflow-y:scroll}
 #gl{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity 1.2s ease;cursor:grab}
 .ready #gl{opacity:1}
 .drag,.drag *{cursor:grabbing!important;user-select:none;-webkit-user-select:none}
-header{position:absolute;top:18px;left:var(--edge);right:var(--edge);z-index:3;display:flex;justify-content:space-between;align-items:flex-start;line-height:1.15;pointer-events:none}
+header{position:absolute;top:26px;left:var(--edge);right:var(--edge);z-index:3;display:flex;justify-content:space-between;align-items:flex-start;line-height:1.15;pointer-events:none}
 header b{display:block;font-family:'Newsreader',serif;font-weight:400;font-size:1.6rem;letter-spacing:-.02em}
 header span,nav a{font-size:1rem}
 nav{display:flex;gap:28px;padding-top:7px}
@@ -43,7 +43,9 @@ nav a:hover,nav a:focus-visible{background-size:100% 1px}
 #hello .big{font-family:'Newsreader',serif;font-weight:700;letter-spacing:0;line-height:.92;white-space:nowrap;margin:0;max-width:none}
 #hello p+p{font-family:'Newsreader',serif;font-size:clamp(1.5rem,2.3vw,2.5rem);line-height:1.2;letter-spacing:-.015em;max-width:min(17em,calc(100vw - 44px));text-wrap:balance;margin-top:.7em}
 #hint{position:absolute;z-index:3;left:var(--edge);bottom:30px;opacity:0;font-size:1rem}
-.views{position:absolute;left:0;top:100%;margin-top:3px;font-size:1rem;white-space:nowrap;font-variant-numeric:lining-nums tabular-nums}
+/* The views only show while the pointer is on the name (a tap on a phone) */
+header div{position:relative;pointer-events:auto;cursor:default;transition:transform .5s cubic-bezier(.16,1,.3,1)}
+.views{position:absolute;left:0;top:100%;margin-top:3px;font-size:1rem;opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .35s ease,transform .5s cubic-bezier(.16,1,.3,1);white-space:nowrap;font-variant-numeric:lining-nums tabular-nums}
 /* Until the leopard is here: the colours of the morning, and the words as soon as there is something to wait for */
 #view{background:linear-gradient(180deg,#22262B 0%,#3A2F2A 34%,#5A4234 56%,#3E4A52 78%,#2C3A43 100%)}.ready #view{background:none}
 #jobs,#craft,#mirror{position:absolute;inset:0;opacity:0;visibility:hidden}
@@ -108,16 +110,17 @@ a:focus-visible{outline:2px solid currentColor;outline-offset:6px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(max-height:479px){:root{--edge:max(4.4vw,20px)}body{font-size:.92rem;line-height:1.38}header{top:12px}.say h2{font-size:1.7rem}#jobs h3{font-size:1.45rem}#craft h2{font-size:1.1rem}#craft h3{font-size:2.3rem}.in .won{font-size:1.5rem}.num b{font-size:1.9rem}.vs b{font-size:1.2em}.in>div+p,.in>p:not(:first-child){margin-top:.35em}.in .go{margin-top:.35em}#mirror .f h3{font-size:1.25rem}#mirror .f p{margin-top:4px}#love p{font-size:1.1rem}#love blockquote{font-size:1.3rem;margin-top:.5em}#love cite{margin-top:.2em}#hint{display:none}#hello p+p{font-size:1.15rem}}
 @media(max-width:760px) and (min-height:480px){:root{--edge:20px}body{line-height:1.42}header{top:14px;left:20px;right:20px}header b{font-size:1.45rem}header span{font-size:.94rem}nav{gap:15px;padding-top:4px}nav a:first-child{display:none}#hello,#hint{left:20px}#hint{bottom:12px;color:#000}.say h2{font-size:1.95rem}.say p{margin-top:.7em}#jobs h3{font-size:1.75rem}#craft h3{font-size:2.5rem}.in .won{font-size:1.9rem}.vs b{font-size:1.45em}.num b{font-size:2.7rem}.vs div+div{margin-top:.3em}.in>div+p,.in>p:not(:first-child){margin-top:.55em}#love blockquote{margin-top:1em}#love cite{margin-top:.4em}.in .go{margin-top:.6em}#mirror .f h3{font-size:1.5rem}#mirror .f p{margin-top:6px}#love p{font-size:1.24rem;line-height:1.46}#end h2{font-size:2.15rem}#end ul{margin-top:.8em}#end b{font-size:1.55rem}}
-/* No room for a third line under the name: the views go under the menu */
-@media(max-width:760px),(max-height:479px){.views{left:auto;right:0;top:auto;bottom:0;margin:0;font-size:.94rem}}
-@media(prefers-reduced-motion:reduce){#up{display:none}.ic,.ic *,nav a,#end a{animation:none!important;transition:none!important}}
+/* No room for a third line under the name: the views show under the menu */
+@media(max-width:760px),(max-height:479px){header div{position:static}.views{left:auto;right:0;top:auto;bottom:0;margin:0;font-size:.94rem}}
+.counted header div:hover .views{opacity:1;transform:none}@media(min-width:761px) and (min-height:480px){.counted header div:hover{transform:translateY(-10px)}}
+@media(prefers-reduced-motion:reduce){#up{display:none}header div,.views{transition:none!important}.ic,.ic *,nav a,#end a{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div id="walk"><main id="view">
   <canvas id="gl" aria-hidden="true"></canvas>
   <div class="bar35 up" aria-hidden="true"></div><div class="bar35 down" aria-hidden="true"></div><p id="place" aria-hidden="true"></p><div id="sub"></div><div id="up"><p>Not done yet. Scroll back up to see how the leopard got here.</p></div>
-  <header><div><b>AT23</b><span>Sathvik Bulusu</span></div><p class="views">&nbsp;</p><nav aria-label="Jump to"><a href="#start">Start</a><a href="#work">Work</a><a href="#mirror-story">Mirror</a><a href="#contact">Contact</a></nav></header>
+  <header><div><b>AT23</b><span>Sathvik Bulusu</span><p class="views"></p></div><nav aria-label="Jump to"><a href="#start">Start</a><a href="#work">Work</a><a href="#mirror-story">Mirror</a><a href="#contact">Contact</a></nav></header>
   <div class="words">
   <h1 class="sr">Hey, I am Sathvik Bulusu. I love building products, end to end.</h1>
   <div class="say" id="hello" data-at="-1 0.85"><p class="big" aria-hidden="true">Hey,<br>I am Sathvik.</p><p>I love building products, end to end.</p></div>
