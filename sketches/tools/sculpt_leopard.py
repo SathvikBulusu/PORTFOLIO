@@ -8,21 +8,22 @@ rng = np.random.default_rng(4)
 V = lambda *a: np.array(a, np.float32)
 
 # Long and low, but powerful: everything behind the ribs moves back a little
-def X(*a): v = V(*a); v[0] -= .07 * np.clip((.10 - v[0]) / .5, 0, 1); return v
+def X(*a): v = V(*a); v[0] -= .19 * np.clip((.10 - v[0]) / .5, 0, 1); return v
 
 # ── Skeleton at rest: bone -> (start, end) ──
 J = {"pelvis": (X(-.30,.76,0), X(-.62,.74,0)), "spine": (X(-.30,.76,0), X(.06,.77,0)), "chest": (X(.06,.77,0), V(.40,.82,0)),
      "neck": (V(.40,.82,0), V(.56,1.0,0)), "head": (V(.56,1.0,0), V(.92,.97,0))}
 T = [X(-.62,.77,0), X(-.77,.62,0), X(-.88,.44,0), X(-1.0,.28,0), X(-1.16,.18,0), X(-1.35,.16,0), X(-1.54,.22,0), X(-1.69,.34,0)]
+T = [T[0] + (q - T[0]) * V(1.16, 1, 1) for q in T]   # nearly as long as the body
 for i in range(7): J[f"t{i}"] = (T[i], T[i + 1])
 for s, z in (("L", 1), ("R", -1)):
-    H = [X(-.45,.66,.10*z), X(-.32,.41,.125*z), X(-.565,.225,.11*z), X(-.50,.055,.11*z), X(-.385,.035,.11*z)]
-    F = [V(.27,.68,.115*z), V(.175,.42,.125*z), V(.245,.13,.11*z), V(.275,.055,.11*z), V(.385,.035,.11*z)]
+    H = [X(-.45,.66,.112*z), X(-.33,.41,.138*z), X(-.565,.225,.124*z), X(-.50,.055,.124*z), X(-.385,.035,.124*z)]
+    F = [V(.27,.68,.130*z), V(.19,.42,.142*z), V(.250,.13,.128*z), V(.275,.055,.128*z), V(.385,.035,.128*z)]
     H[4][0] = H[3][0] + .115
     for i in range(4): J[f"h{s}{i}"] = (H[i], H[i + 1]); J[f"f{s}{i}"] = (F[i], F[i + 1])
-for s, z in (("L", 1), ("R", -1)): J[f"s{s}"] = (V(.16,.93,.070*z), V(.27,.68,.115*z))   # shoulder blades slide under the coat
-HS, HP = 1.10, V(.56,1.0,0)
-MZ = .90   # the muzzle is a little shorter than its drawing
+for s, z in (("L", 1), ("R", -1)): J[f"s{s}"] = (V(.16,.93,.078*z), V(.27,.68,.130*z))   # shoulder blades slide under the coat
+HS, HP = 1.13, V(.56,1.0,0)
+MZ = .74   # the muzzle is a little shorter than its drawing
 def hd(*a): v = V(*a); v[0] = min(v[0], .74 + (v[0] - .74) * MZ); return HP + (v - HP) * HS
 def un(p): h = (p - HP) / HS + HP; h[:, 0] = np.maximum(h[:, 0], .74 + (h[:, 0] - .74) / MZ); return h
 for s, z in (("L", 1), ("R", -1)): J[f"ear{s}"] = (hd(.585,1.092,.088*z), hd(.575,1.176,.112*z))   # each ear turns on its own
@@ -44,15 +45,15 @@ def cone(b, a, c, ra, rb, k=.04, sq=1.):
     P.append((b, k, d))
 # trunk: a deep chest, a tucked waist, heavy hindquarters
 def tr(c, r, k, rot=0., b="body"): ell(b, X(*c), r, k, rot)
-tr((.13,.712,0), (.33,.212,.138), .07); tr((-.10,.735,0), (.33,.168,.122), .07); tr((-.28,.750,0), (.29,.140,.112), .07); tr((-.47,.735,0), (.19,.165,.122), .07)
-tr((.32,.690,0), (.15,.200,.132), .05); tr((-.44,.850,0), (.17,.050,.070), .05); ell("body", (.23,.885,0), (.16,.060,.060), .05)
-cone("body", (.34,.800,0), (.545,.975,0), .150, .100, .05, 1.16)
+tr((.13,.712,0), (.35,.222,.166), .07); tr((-.10,.735,0), (.36,.176,.144), .07); tr((-.28,.750,0), (.33,.146,.128), .07); tr((-.47,.735,0), (.20,.170,.140), .07)
+tr((.32,.690,0), (.16,.212,.160), .05); tr((-.44,.850,0), (.17,.050,.070), .05); ell("body", (.23,.885,0), (.16,.060,.060), .05)
+cone("body", (.34,.800,0), (.545,.975,0), .162, .114, .05, 1.06)
 for z in (1, -1):
-    ell("body", (.392,.665,.066*z), (.066,.110,.062), .016)                 # chest muscle
-    tr((-.44,.765,.092*z), (.145,.100,.060), .024)                          # the big muscle over the hip
+    ell("body", (.396,.665,.078*z), (.072,.122,.074), .016)                 # chest muscle
+    tr((-.44,.765,.104*z), (.155,.104,.066), .024)                          # the big muscle over the hip
     ell("body", (.42,.86,.068*z), (.13,.062,.048), .028, .72)                # neck strap
 # head: broad and heavy. Flat wide nose, deep square muzzle, strong chin, small round ears far apart
-ell("head", (.625,1.040,0), (.120,.102,.110), .045); ell("head", (.690,1.060,0), (.074,.054,.086), .04, -.35)
+ell("head", (.628,1.048,0), (.118,.112,.114), .045); ell("head", (.692,1.074,0), (.070,.060,.082), .04, -.30)
 cone("head", (.712,1.038,0), (.832,1.004,0), .0425, .0350, .026, .84)
 ell("head", (.762,.972,0), (.066,.046,.072), .03)
 for z in (1, -1):
@@ -60,7 +61,7 @@ for z in (1, -1):
     ell("head", (.618,.952,.066*z), (.076,.064,.050), .03)                  # jaw muscle under the ruff
     ell("head", (.806,.9705,.0315*z), (.050,.0345,.041), .018)              # whisker pads
     ell("head", (.727,1.077,.050*z), (.042,.0150,.034), .022, -.30)         # brow
-    ell("head", (.577,1.124,.103*z), (.021,.041,.042), .014, .25)
+    ell("head", (.577,1.126,.100*z), (.020,.034,.037), .014, .25)
 ell("head", (.856,1.000,0), (.0135,.0165,.0285), .008)
 cone("head", (.68,.930,0), (.782,.920,0), .058, .036, .022, .85); ell("head", (.802,.918,0), (.034,.0265,.037), .014)
 # tail: as long as the body and as thick as a leg
@@ -69,13 +70,13 @@ for i in range(7): cone(f"t{i}", T[i], T[i + 1], R[i], R[i + 1], .05 if i == 0 e
 # legs: thick columns of muscle on very wide paws
 for s, z in (("L", 1), ("R", -1)):
     h = [J[f"h{s}{i}"][0] for i in range(4)] + [J[f"h{s}3"][1]]; f = [J[f"f{s}{i}"][0] for i in range(4)] + [J[f"f{s}3"][1]]
-    ell(f"h{s}0", X(-.415,.600,.118*z), (.155,.195,.076), .018, .25); ell(f"h{s}0", X(-.550,.550,.116*z), (.078,.175,.066), .024, .10)
+    ell(f"h{s}0", X(-.415,.600,.134*z), (.165,.200,.080), .018, .25); ell(f"h{s}0", X(-.550,.550,.130*z), (.080,.175,.068), .024, .10)
     cone(f"h{s}0", h[0], h[1], .112, .080, .04, 1.25); cone(f"h{s}1", h[1], h[2], .080, .047, .024, 1.05); ell(f"h{s}1", (h[1] * .62 + h[2] * .38) + V(-.022, .0, .008*z), (.062,.108,.054), .018, -.75); cone(f"h{s}2", h[2], h[3], .050, .060, .022)
-    ell(f"s{s}", (.205,.800,.122*z), (.092,.160,.056), .016, -.38); ell(f"s{s}", (.285,.700,.146*z), (.080,.100,.058), .014, -.2)
-    ell(f"f{s}0", (.170,.600,.146*z), (.086,.128,.056), .014, .30); cone(f"f{s}0", f[0], f[1], .094, .078, .032, 1.15); cone(f"f{s}1", f[1], f[2], .078, .056, .024); ell(f"f{s}1", f[1] * .66 + f[2] * .34 + V(.018, 0, .012*z), (.062,.110,.056), .018, .15); cone(f"f{s}2", f[2], f[3], .057, .066, .022)
+    ell(f"s{s}", (.205,.800,.138*z), (.096,.165,.060), .016, -.38); ell(f"s{s}", (.285,.700,.164*z), (.084,.106,.062), .014, -.2)
+    ell(f"f{s}0", (.175,.600,.164*z), (.088,.132,.060), .014, .30); cone(f"f{s}0", f[0], f[1], .094, .078, .032, 1.15); cone(f"f{s}1", f[1], f[2], .078, .056, .024); ell(f"f{s}1", f[1] * .66 + f[2] * .34 + V(.018, 0, .012*z), (.062,.110,.056), .018, .15); cone(f"f{s}2", f[2], f[3], .057, .066, .022)
     for q, b in ((h, f"h{s}3"), (f, f"f{s}3")):
-        c = q[3]; ell(b, (c[0] + .045, .052, c[2]), (.118, .055, .090), .03)
-        for j, o in enumerate((-.057, -.020, .020, .057)): ell(b, (c[0] + .136 - abs(o) * .50, .040, c[2] + o), (.046, .037, .0235), .010)
+        c = q[3]; ell(b, (c[0] + .045, .052, c[2]), (.126, .057, .100), .03)
+        for j, o in enumerate((-.063, -.022, .022, .063)): ell(b, (c[0] + .136 - abs(o) * .50, .040, c[2] + o), (.050, .039, .0262), .010)
 # the eyes sit in the surface, wherever the face ends up
 EA = lambda z: V(.965, .05, .255 * z)
 def seat(y, z, er):
@@ -90,7 +91,7 @@ def noseat(p):
     h = un(p); k = np.clip((h[:, 1] - .9780) / .0310, 0, 1); w = .0050 + .0200 * k ** .7; e = np.maximum(np.maximum((np.abs(h[:, 2]) - w) / .006, (h[:, 1] - 1.0115 + 8 * h[:, 2] ** 2) / .005), (.9780 - h[:, 1]) / .004); return np.where(h[:, 0] > .830, e, 9)
 def cut(p, d):
     for z in (1, -1):
-        q = (p - hd(.601, 1.128, .108 * z)) / (V(.021, .029, .026) * HS); d = np.maximum(d, -(np.linalg.norm(q, axis=-1) - 1) * .022)
+        q = (p - hd(.600, 1.130, .104 * z)) / (V(.020, .024, .023) * HS); d = np.maximum(d, -(np.linalg.norm(q, axis=-1) - 1) * .022)
         q = np.linalg.norm(p - EY * V(1, 1, z), axis=-1) - (ER - .0006); d = np.maximum(d, -q)
     return d
 def smin(a, b, k): h = np.maximum(k - np.abs(a - b), 0) / k; return np.minimum(a, b) - h * h * k * .25
@@ -106,7 +107,7 @@ def smin_all(p):
 def sdf1(p): return cut(p, smin_all(p))
 ER = .0236; EY = seat(1.0405, .0485, ER).astype(np.float32); print("eye", EY)
 
-res = .0092; lo, hi = V(-1.90, -.03, -.30), V(1.00, 1.32, .30); n = np.ceil((hi - lo) / res).astype(int)
+res = .0092; lo, hi = V(-2.26, -.03, -.30), V(1.00, 1.32, .30); n = np.ceil((hi - lo) / res).astype(int)
 g = np.stack(np.meshgrid(*[lo[i] + np.arange(n[i]) * res for i in range(3)], indexing="ij"), -1).astype(np.float32)
 D = np.concatenate(list(pool.map(sdf1, np.array_split(g, 18)))); vert, face, _, _ = measure.marching_cubes(D, 0); vert = (vert * res + lo).astype(np.float32)
 def grad(p, e=.004): return np.stack([sdf(p + V(*(e if i == j else 0 for j in range(3)))) - sdf(p - V(*(e if i == j else 0 for j in range(3)))) for i in range(3)], -1)
@@ -134,7 +135,7 @@ def weights(p):
     ix = np.argsort(-W, 1)[:, :4]; w = np.take_along_axis(W, ix, 1) + 1e-9; return ix.astype(np.uint8), w / w.sum(1, keepdims=True)
 
 def region(p):
-    r = {}; r["tail"] = ss(-p[:, 0], .66, .74) * (1 - ss(p[:, 1], .72, .80) * 0); r["tail"] = ((p[:, 0] < -.755) & (p[:, 1] < .9)).astype(np.float32)
+    r = {}; r["tail"] = ss(-p[:, 0], .66, .74) * (1 - ss(p[:, 1], .72, .80) * 0); r["tail"] = ((p[:, 0] < -.875) & (p[:, 1] < .9)).astype(np.float32)
     r["head"] = ss(p[:, 0] + (p[:, 1] - 1) * .4, .52, .62) * (p[:, 1] > .85); r["leg"] = 1 - ss(p[:, 1], .36, .50); r["leg"] = r["leg"] * (1 - r["tail"]); return r
 def tail_t(p):
     best = np.full(len(p), 9.); t = np.zeros(len(p))
@@ -221,15 +222,17 @@ fdir = nrm(flow * .92 + fn * loft[:, None]); fp, fn, fdir, length = fp[keep], fn
 # Real fur gathers into locks: the tips of neighbours lean towards one another
 lead = rng.choice(len(fp), len(fp) // 15, replace=False); _, near2 = cKDTree(np.concatenate([fp[lead], fn[lead] * .03], 1)).query(np.concatenate([fp, fn * .03], 1)); lock = fp[lead][near2] - fp; lock -= (lock * fn).sum(1, keepdims=True) * fn
 
+UP = .075
+def lift(p): q = np.array(p, np.float32); q[..., 1] += UP * ss(q[..., 1], .08, .62); return q
 def pack(p, n):
     m, w = coat(p, n); bi, bw = weights(p); return bi, np.round(bw * 255).astype(np.uint8), np.stack([m, w, ao(p, n), rng.random(len(p))], -1).clip(0, 1)
 bi, bw, ma = pack(vert, nor); fbi, fbw, fma = pack(fp, fn)
-out, info = bytearray(), {"bones": BONES, "rest": [[*map(float, a), *map(float, b)] for a, b in J.values()], "eyes": [*map(float, EY), ER], "hs": HS, "mz": MZ, "parts": {}}
+out, info = bytearray(), {"bones": BONES, "rest": [[*map(float, lift(a)), *map(float, lift(b))] for a, b in J.values()], "eyes": [*map(float, lift(EY)), ER], "up": UP, "hs": HS, "mz": MZ, "parts": {}}
 def add(name, a):
     global out
     while len(out) % 4: out += b"\0"
     info["parts"][name] = [len(out), int(a.size), a.dtype.name, int(a.shape[1]) if a.ndim > 1 else 1]; out += a.tobytes()
-q16 = lambda p: np.round(p * 16000).astype(np.int16); pad = lambda a: np.concatenate([a, np.zeros((len(a), 1), a.dtype)], 1); n8 = lambda v: pad(np.round(v * 127).astype(np.int8))
-add("pos", pad(q16(vert))); add("nor", n8(nor)); add("bi", bi); add("bw", bw); add("ma", np.round(ma * 255).astype(np.uint8)); add("ix", face.astype(np.uint32).reshape(-1))
-fpp = pad(q16(fp)); fpp[:, 3] = np.round(length * 16000); add("fpos", fpp); add("fnor", n8(fn)); add("fdir", n8(fdir)); add("flock", n8(np.clip(lock / .05, -1, 1))); add("fbi", fbi); add("fbw", fbw); add("fma", np.round(fma * 255).astype(np.uint8))
-open("sketches/leopard3d/leopard.bin", "wb").write(out); json.dump(info, open("sketches/leopard3d/leopard.json", "w")); print(len(vert), "vertices", len(face), "faces", len(fp), "hairs", round(len(out) / 1e6, 2), "MB")
+q16 = lambda p: np.round(p * 13500).astype(np.int16); pad = lambda a: np.concatenate([a, np.zeros((len(a), 1), a.dtype)], 1); n8 = lambda v: pad(np.round(v * 127).astype(np.int8))
+add("pos", pad(q16(lift(vert)))); add("nor", n8(nor)); add("bi", bi); add("bw", bw); add("ma", np.round(ma * 255).astype(np.uint8)); add("ix", face.astype(np.uint32).reshape(-1))
+fpp = pad(q16(lift(fp))); fpp[:, 3] = np.round(length * 13500); add("fpos", fpp); add("fnor", n8(fn)); add("fdir", n8(fdir)); add("flock", n8(np.clip(lock / .05, -1, 1))); add("fbi", fbi); add("fbw", fbw); add("fma", np.round(fma * 255).astype(np.uint8))
+open("sketches/leopard3d/leopard.bin", "wb").write(out); json.dump(info, open("sketches/leopard3d/leopard.json", "w")); vl = lift(vert); top = vl[(vl[:, 0] > .1) & (vl[:, 0] < .3), 1].max(); bodyl = vl[:, 0].max() - J["pelvis"][1][0] + .10; taill = sum(np.linalg.norm(T[i + 1] - T[i]) for i in range(7)); print(f"body / shoulder {bodyl / top:.2f}  tail / body {taill / bodyl:.2f}"); assert np.all(vert.min(0) > lo + res) and np.all(vert.max(0) < hi - res), "the body runs out of the sculpting space"; assert np.abs(lift(vert)).max() * 13500 < 32767, "too long to store"; print(len(vert), "vertices", len(face), "faces", len(fp), "hairs", round(len(out) / 1e6, 2), "MB")

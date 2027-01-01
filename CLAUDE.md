@@ -57,9 +57,11 @@ The app is a single-page portfolio with a scroll-based layout. All sections are 
 
 Words sit directly in the scene: no boxes, panes or cards behind text, and nothing over the lake's reflections. When a scene or its light changes, measure text contrast against the real pixels (4.5 for small text, 3 for large), including the name and menu.
 
-Musu must read as a snow leopard, not a house cat: one white coat with black marks (no sand or brown), lean and athletic from the front (narrow waist, daylight under the belly, shoulders wider than the neck), wide paws, thick tail, open rosettes, pale grey-green eyes that are open and calm. The eyes move first and the head follows (`life.js`); avoid anything that makes the leopard look sleepy.
+Musu must read as a snow leopard, not a house cat: one white coat with black marks (no sand or brown), lean and athletic from the front (narrow waist, daylight under the belly, shoulders wider than the neck), deep chest, long legs, wide paws, short muzzle under a high domed forehead, small round ears, a thick tail almost as long as the body (`sculpt_leopard.py` prints body/shoulder and tail/body; keep them near 1.7 and 0.86), open rosettes, pale grey-green eyes that are open and calm. The eyes move first and the head follows (`life.js`); avoid anything that makes the leopard look sleepy.
 
 Musu must never stop in mid-air: `follow()` in `journey.js` always picks a bank. After movement changes, stop the scroll at several points across the leap, from both sides.
+
+Menu links, Back and Forward never walk the leopard through the whole story: `hop()` in `journey.js` closes the mist and cuts straight to the place, and Back from another page returns to the exact spot that was left.
 
 ### Key patterns
 

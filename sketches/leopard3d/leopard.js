@@ -10,22 +10,22 @@ const Z = new V3(0, 0, 1), Y = new V3(0, 1, 0), X = new V3(1, 0, 0), TOUCH = 8;
 /* root: middle of the back. Angles are turns away from standing, in radians.
    h/f = hind and front paws [x, y, foot angle]; s = shoulder blades [swing, rise];
    tail = lift of each joint, curl = sideways turn of each joint */
-const HX = 0.08, RX = 0.064; /* the body is a little shorter than when the poses were first set */
-const base = { x: -0.42 + RX, y: 0.745, pelvis: 0, spine: 0, chest: 0, neck: -0.1, head: 0, hL: [-0.66 + HX, 0.055, 0], hR: [-0.56 + HX, 0.055, 0], fL: [0.275, 0.055, 0], fR: [0.33, 0.055, 0], sL: [0, 0], sR: [0, 0], tail: [0, 0, 0, 0, 0, 0, 0], curl: [0, 0, 0, 0, 0, 0, 0], wag: 1, sway: 0, roll: 0, twist: 0, air: 0 };
+const HX = -0.04, RX = -0.032, UP = 0.075; /* the body is longer, and taller, than when the poses were first set */
+const base = { x: -0.42 + RX, y: 0.745 + UP, pelvis: 0, spine: 0, chest: 0, neck: -0.1, head: 0, hL: [-0.66 + HX, 0.055, 0], hR: [-0.56 + HX, 0.055, 0], fL: [0.275, 0.055, 0], fR: [0.33, 0.055, 0], sL: [0, 0], sR: [0, 0], tail: [0, 0, 0, 0, 0, 0, 0], curl: [0, 0, 0, 0, 0, 0, 0], wag: 1, sway: 0, roll: 0, twist: 0, air: 0 };
 const P = o => { const p = { ...base, ...o }; if ('x' in o) p.x += RX; for (const k of ['hL', 'hR']) if (o[k]) p[k] = [o[k][0] + HX, o[k][1], o[k][2]]; return p; };
 export const POSES = {
   stand: base,
   sit: P({ x: -0.40, y: 0.44, pelvis: 0.78, spine: 0.70, chest: 0.52, neck: 0.10, hL: [-0.24, 0.05, 1.12], hR: [-0.21, 0.05, 1.12], fL: [0.165, 0.055, 0], fR: [0.215, 0.055, 0], tail: [-0.10, -0.72, -0.90, -0.56, -0.10, 0.30, 0.45], curl: [0.1, 0.25, 0.35, 0.40, 0.40, 0.35, 0.3], wag: 0.45 }),
   /* Sitting with the tail brought round the paws */
   wrap: P({ x: -0.40, y: 0.44, pelvis: 0.78, spine: 0.70, chest: 0.52, neck: 0.10, hL: [-0.24, 0.05, 1.12], hR: [-0.21, 0.05, 1.12], fL: [0.165, 0.055, 0], fR: [0.215, 0.055, 0], tail: [-0.10, -0.72, -0.90, -0.56, -0.10, 0.02, 0.10], curl: [-0.60, -1.10, -0.80, -0.25, -0.10, -0.15, -0.30], wag: 0.22 }),
-  drink: P({ x: -0.44, y: 0.675, pelvis: -0.12, spine: -0.33, chest: -0.42, neck: -1.38, head: -0.92, hL: [-0.72, 0.055, 0.05], hR: [-0.60, 0.055, 0.05], fL: [0.31, 0.055, 0.30], fR: [0.23, 0.055, 0.22], sL: [0.10, 0.045], sR: [0.02, 0.05], tail: [0.1, 0.05, 0, 0, 0, 0, 0], wag: 1.3 }),
+  drink: P({ x: -0.44, y: 0.715, pelvis: -0.12, spine: -0.33, chest: -0.42, neck: -1.38, head: -0.92, hL: [-0.72, 0.055, 0.05], hR: [-0.60, 0.055, 0.05], fL: [0.31, 0.055, 0.30], fR: [0.23, 0.055, 0.22], sL: [0.10, 0.045], sR: [0.02, 0.05], tail: [0.1, 0.05, 0, 0, 0, 0, 0], wag: 1.3 }),
   lie: P({ x: -0.40, y: 0.285, pelvis: 0.12, spine: 0.10, chest: 0.20, neck: 0.10, head: -0.06, hL: [-0.34, 0.05, 1.12], hR: [-0.30, 0.05, 1.12], fL: [0.60, 0.05, 1.30], fR: [0.52, 0.05, 1.30], tail: [-0.20, -0.78, -0.92, -0.56, -0.10, 0.1, 0.2], curl: [-0.15, -0.35, -0.40, -0.35, -0.30, -0.35, -0.4], wag: 0.4 }),
   /* The leap, in five beats */
-  crouch: P({ x: -0.47, y: 0.50, pelvis: -0.16, spine: -0.04, chest: 0.06, neck: -0.42, head: 0.04, hL: [-0.60, 0.055, 0.25], hR: [-0.52, 0.055, 0.25], fL: [0.30, 0.055, 0.1], fR: [0.24, 0.055, 0.1], sL: [0.05, 0.07], sR: [0, 0.07], tail: [-0.15, -0.35, -0.35, -0.15, 0, 0, 0.1] }),
-  push: P({ x: -0.30, y: 0.84, pelvis: 0.42, spine: 0.40, chest: 0.34, neck: -0.12, head: 0.12, hL: [-0.92, 0.06, -0.85], hR: [-0.84, 0.06, -0.85], fL: [0.52, 0.62, -1.0], fR: [0.44, 0.56, -1.1], sL: [0.25, 0], sR: [0.2, 0], tail: [-0.45, -0.65, -0.65, -0.35, -0.05, 0.05, 0.1], air: 0.3 }),
-  fly: P({ x: -0.40, y: 0.80, pelvis: 0.12, spine: 0.08, chest: 0.10, neck: -0.42, head: -0.02, hL: [-1.16, 0.37, -1.05], hR: [-1.06, 0.31, -1.05], fL: [0.78, 0.62, 0.55], fR: [0.72, 0.55, 0.50], sL: [0.38, 0], sR: [0.34, 0], tail: [-0.75, -1.0, -1.0, -0.62, -0.12, 0.05, 0.25], air: 1 }),
-  reach: P({ x: -0.38, y: 0.86, pelvis: -0.42, spine: -0.38, chest: -0.30, neck: -0.05, head: -0.10, hL: [-0.50, 0.50, -0.5], hR: [-0.42, 0.46, -0.5], fL: [0.62, 0.10, 0.35], fR: [0.54, 0.16, 0.30], sL: [0.25, 0], sR: [0.2, 0], tail: [-1.25, -1.5, -1.45, -1.0, -0.4, -0.1, 0.1], air: 0.7 }),
-  land: P({ x: -0.40, y: 0.56, pelvis: -0.06, spine: -0.12, chest: -0.12, neck: -0.30, head: 0.0, hL: [-0.44, 0.055, 0.15], hR: [-0.34, 0.055, 0.15], fL: [0.30, 0.055, 0.2], fR: [0.38, 0.055, 0.2], sL: [-0.05, 0.08], sR: [0.02, 0.08], tail: [-0.6, -0.8, -0.8, -0.5, -0.1, 0.05, 0.2] }),
+  crouch: P({ x: -0.47, y: 0.545, pelvis: -0.16, spine: -0.04, chest: 0.06, neck: -0.42, head: 0.04, hL: [-0.60, 0.055, 0.25], hR: [-0.52, 0.055, 0.25], fL: [0.30, 0.055, 0.1], fR: [0.24, 0.055, 0.1], sL: [0.05, 0.07], sR: [0, 0.07], tail: [-0.15, -0.35, -0.35, -0.15, 0, 0, 0.1] }),
+  push: P({ x: -0.30, y: 0.90, pelvis: 0.42, spine: 0.40, chest: 0.34, neck: -0.12, head: 0.12, hL: [-0.92, 0.06, -0.85], hR: [-0.84, 0.06, -0.85], fL: [0.52, 0.62, -1.0], fR: [0.44, 0.56, -1.1], sL: [0.25, 0], sR: [0.2, 0], tail: [-0.45, -0.65, -0.65, -0.35, -0.05, 0.05, 0.1], air: 0.3 }),
+  fly: P({ x: -0.40, y: 0.86, pelvis: 0.12, spine: 0.08, chest: 0.10, neck: -0.42, head: -0.02, hL: [-1.16, 0.37, -1.05], hR: [-1.06, 0.31, -1.05], fL: [0.78, 0.62, 0.55], fR: [0.72, 0.55, 0.50], sL: [0.38, 0], sR: [0.34, 0], tail: [-0.75, -1.0, -1.0, -0.62, -0.12, 0.05, 0.25], air: 1 }),
+  reach: P({ x: -0.38, y: 0.92, pelvis: -0.42, spine: -0.38, chest: -0.30, neck: -0.05, head: -0.10, hL: [-0.50, 0.50, -0.5], hR: [-0.42, 0.46, -0.5], fL: [0.62, 0.10, 0.35], fR: [0.54, 0.16, 0.30], sL: [0.25, 0], sR: [0.2, 0], tail: [-1.25, -1.5, -1.45, -1.0, -0.4, -0.1, 0.1], air: 0.7 }),
+  land: P({ x: -0.40, y: 0.61, pelvis: -0.06, spine: -0.12, chest: -0.12, neck: -0.30, head: 0.0, hL: [-0.44, 0.055, 0.15], hR: [-0.34, 0.055, 0.15], fL: [0.30, 0.055, 0.2], fR: [0.38, 0.055, 0.2], sL: [-0.05, 0.08], sR: [0.02, 0.08], tail: [-0.6, -0.8, -0.8, -0.5, -0.1, 0.05, 0.2] }),
 };
 export const mixPose = (a, b, t) => { const o = {}; for (const k in a) o[k] = Array.isArray(a[k]) ? a[k].map((v, i) => lerp(v, b[k][i], t)) : lerp(a[k], b[k], t); return o; };
 /* Change pose the way a cat does: the body flows, the paws lift and step one at a time */
@@ -36,7 +36,7 @@ export function stepMix(a, b, t) {
 }
 /* One stride. ph counts strides, run 0..1 goes from a walk to a trot, rest 0..1 lets a lifted paw come down.
    Walk: hind, front, other hind, other front. The hind paw lands where the front paw was. */
-export const strideOf = run => lerp(1.22, 1.78, run);
+export const strideOf = run => lerp(1.30, 1.90, run);
 const CXH = -0.62 + HX, CXF = 0.30;
 export function walkPose(ph, run = 0, rest = 0) {
   const o = mixPose(base, base, 0), S = strideOf(run), duty = lerp(0.66, 0.47, run), r = S * duty / 2, lead = lerp(0.246, 0.46, run), at = {};
@@ -52,8 +52,8 @@ export function walkPose(ph, run = 0, rest = 0) {
   });
   const c1 = (at.hL.x - at.hR.x) / 2, c2 = (at.fL.x - at.fR.x) / 2, two = Math.cos(ph * Math.PI * 4 - 0.6), live = 1 - rest * 0.55;
   for (const s of "LR") o["s" + s] = [at["f" + s].x * 0.20, at["f" + s].load * 0.055 * live + 0.012];
-  o.y = lerp(0.728, 0.735, run) + two * lerp(0.007, 0.018, run) * live; o.pelvis = -0.02 + 0.022 * Math.sin(ph * Math.PI * 4) * live; o.spine = -0.015 + two * 0.014 * live; o.chest = -0.035 - Math.sin(ph * Math.PI * 4 + 0.8) * 0.020 * live;
-  o.neck = -0.44 + two * 0.018 * live; o.head = 0.02; o.sway = c1 * 0.085; o.twist = c2 * 0.075; o.roll = (at.hR.load - at.hL.load) * 0.045 * live;
+  o.y = UP + lerp(0.732, 0.738, run) + two * lerp(0.007, 0.018, run) * live; o.pelvis = -0.02 + 0.022 * Math.sin(ph * Math.PI * 4) * live; o.spine = -0.015 + two * 0.014 * live; o.chest = -0.035 - Math.sin(ph * Math.PI * 4 + 0.8) * 0.020 * live;
+  o.neck = -0.27 + two * 0.018 * live; o.head = 0.02; o.sway = c1 * 0.085; o.twist = c2 * 0.075; o.roll = (at.hR.load - at.hL.load) * 0.045 * live;
   o.tail = [0.05, 0.02, -0.02, -0.06, -0.06, 0, 0.1]; o.wag = 1.1; return o;
 }
 /* The leap. t: 0 gather, 0.22 off the ground, 0.82 front paws down, 1 up and moving */
@@ -63,8 +63,8 @@ export function leapPose(t, from, to) {
   return mixPose(K[i][1], K[i + 1][1], ramp(t, K[i][0], K[i + 1][0]));
 }
 
-const SKIN = n => `uniform mat4 bones[${n}];attribute vec4 bi;attribute vec4 bw;
-uniform float breath;vec3 lungs(vec3 p,vec3 n){float m=smoothstep(-.42,-.05,p.x)*(1.-smoothstep(.22,.46,p.x))*smoothstep(.40,.58,p.y)*(1.-smoothstep(.86,.95,p.y));return n*breath*m*(.6+.8*abs(n.z)+.5*max(-n.y,0.));}
+const SKIN = (n, up) => `uniform mat4 bones[${n}];attribute vec4 bi;attribute vec4 bw;
+uniform float breath;vec3 lungs(vec3 p,vec3 n){p.y-=${up.toFixed(3)};float m=smoothstep(-.42,-.05,p.x)*(1.-smoothstep(.22,.46,p.x))*smoothstep(.40,.58,p.y)*(1.-smoothstep(.86,.95,p.y));return n*breath*m*(.6+.8*abs(n.z)+.5*max(-n.y,0.));}
 mat4 skin(){return (bones[int(bi.x+.5)]*bw.x+bones[int(bi.y+.5)]*bw.y+bones[int(bi.z+.5)]*bw.z+bones[int(bi.w+.5)]*bw.w)*(1./dot(bw,vec4(1.)));}`;
 const LIGHT = `uniform vec3 pale,warm,ink,key,sky,rim,keyDir,fogC;uniform vec2 fog;
 uniform vec3 smoke;vec3 coat(vec4 ma){vec3 c=mix(pale,warm,smoothstep(0.,.55,ma.y));c=mix(c,smoke,smoothstep(.5,1.,ma.y));return mix(c,ink,smoothstep(.10,.80,ma.x));}
@@ -74,9 +74,9 @@ return c*(sky*(.45+.55*(n.y*.5+.5))*mix(.30,1.,ao)+key*w*mix(.45,1.,ao))*mix(.42
 export async function loadLeopard(path, { hairs = 1 } = {}) {
   const [info, buf] = await Promise.all([fetch(new URL("./leopard.json", import.meta.url)).then(r => r.json()), fetch(new URL("./leopard.bin", import.meta.url)).then(r => r.arrayBuffer())]);
   const TY = { int16: Int16Array, int8: Int8Array, uint8: Uint8Array, uint32: Uint32Array }, get = n => { const [o, c, t] = info.parts[n]; return new TY[t](buf, o, c); };
-  const hd = (x, y, z) => new V3(0.56 + (Math.min(x, 0.74 + (x - 0.74) * info.mz) - 0.56) * info.hs, 1 + (y - 1) * info.hs, z * info.hs), N = info.bones.length, id = Object.fromEntries(info.bones.map((b, i) => [b, i])), rest = info.rest.map(r => [new V3(r[0], r[1], r[2]), new V3(r[3], r[4], r[5])]), len = rest.map(([a, b]) => a.distanceTo(b)), dir = rest.map(([a, b]) => b.clone().sub(a).normalize());
+  const hd = (x, y, z) => new V3(0.56 + (Math.min(x, 0.74 + (x - 0.74) * info.mz) - 0.56) * info.hs, 1 + info.up + (y - 1) * info.hs, z * info.hs), N = info.bones.length, id = Object.fromEntries(info.bones.map((b, i) => [b, i])), rest = info.rest.map(r => [new V3(r[0], r[1], r[2]), new V3(r[3], r[4], r[5])]), len = rest.map(([a, b]) => a.distanceTo(b)), dir = rest.map(([a, b]) => b.clone().sub(a).normalize());
   const mats = Array.from({ length: N }, () => new M4()), C = (r, g, b) => ({ value: new THREE.Color(r, g, b) }), uni = {
-    bones: { value: mats }, pale: C(0.90, 0.895, 0.88), warm: C(0.74, 0.735, 0.725), smoke: C(0.56, 0.565, 0.575), ink: C(0.030, 0.027, 0.027),
+    bones: { value: mats }, pale: C(0.90, 0.895, 0.88), warm: C(0.70, 0.705, 0.715), smoke: C(0.44, 0.45, 0.47), ink: C(0.030, 0.027, 0.027),
     key: C(0.85, 0.82, 0.76), sky: C(0.50, 0.54, 0.60), rim: C(0.28, 0.30, 0.33), keyDir: { value: new V3(0.35, 0.85, 0.55) }, fogC: C(1, 1, 1), fog: { value: new THREE.Vector2(50, 90) },
     form: { value: 1 }, dust: C(0.02, 0.02, 0.03), time: { value: 0 }, hot: { value: 0 }, keep: { value: 1 }, breath: { value: 0 }, drift: { value: Array.from({ length: N }, () => new V3()) }, fluff: { value: 1 }, px: { value: 1 }, wind: { value: new V3() },
     touch: { value: Array.from({ length: TOUCH }, () => new THREE.Vector4(0, -99, 0, 0)) }, push: { value: Array.from({ length: TOUCH }, () => new V3()) },
@@ -85,11 +85,12 @@ export async function loadLeopard(path, { hairs = 1 } = {}) {
   /* Skin */
   const g = new THREE.BufferGeometry(), at = (geo, name, key, size, norm, inst) => geo.setAttribute(name, inst ? new THREE.InstancedBufferAttribute(get(key), size, norm) : new THREE.BufferAttribute(get(key), size, norm));
   at(g, "position", "pos", 4, false); at(g, "normal", "nor", 4, true); at(g, "bi", "bi", 4, false); at(g, "bw", "bw", 4, true); at(g, "ma", "ma", 4, true); g.setIndex(new THREE.BufferAttribute(get("ix"), 1));
-  const skin = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: uni, vertexShader: `${SKIN(N)}attribute vec4 ma;varying vec4 vm;varying vec3 vn,vw,vo;void main(){vo=position/16000.;mat4 s=skin();vec4 w=modelMatrix*(s*vec4(vo+lungs(vo,normal),1.));vn=normalize(mat3(modelMatrix)*(mat3(s)*normal));vw=w.xyz;vm=ma;gl_Position=projectionMatrix*viewMatrix*w;}`,
+  const skin = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: uni, vertexShader: `${SKIN(N, info.up)}attribute vec4 ma;varying vec4 vm;varying vec3 vn,vw,vo;void main(){vo=position/13500.;mat4 s=skin();vec4 w=modelMatrix*(s*vec4(vo+lungs(vo,normal),1.));vn=normalize(mat3(modelMatrix)*(mat3(s)*normal));vw=w.xyz;vm=ma;gl_Position=projectionMatrix*viewMatrix*w;}`,
     fragmentShader: `#define HS ${info.hs.toFixed(4)}
 #define MZ ${info.mz.toFixed(4)}
+#define UP ${info.up.toFixed(4)}
 ${LIGHT}uniform float form;varying vec4 vm;varying vec3 vn,vw,vo;void main(){if(vm.w>form*1.6-.55)discard;vec3 v=normalize(cameraPosition-vw),n=normalize(vn);
- vec3 h=(vo-vec3(.56,1.,0.))/HS+vec3(.56,1.,0.);h.x=max(h.x,.74+(h.x-.74)/MZ);float k=clamp((h.y-.9780)/.0310,0.,1.),nw=.0050+.0200*pow(k,.7),ne=max(max((abs(h.z)-nw)/.006,(h.y-1.0115+8.*h.z*h.z)/.005),(.9780-h.y)/.004),nose=(1.-smoothstep(.2,1.1,ne))*step(.830,h.x);float hole=1.-smoothstep(.0028,.0058,length((vec2(abs(h.z),h.y)-vec2(.0150,.9935))*vec2(.70,1.3)));hole=max(hole,(1.-smoothstep(.0006,.0018,abs(h.z)))*step(h.y,.996));
+ vec3 h=(vo-vec3(.56,1.+UP,0.))/HS+vec3(.56,1.,0.);h.x=max(h.x,.74+(h.x-.74)/MZ);float k=clamp((h.y-.9780)/.0310,0.,1.),nw=.0050+.0200*pow(k,.7),ne=max(max((abs(h.z)-nw)/.006,(h.y-1.0115+8.*h.z*h.z)/.005),(.9780-h.y)/.004),nose=(1.-smoothstep(.2,1.1,ne))*step(.830,h.x);float hole=1.-smoothstep(.0028,.0058,length((vec2(abs(h.z),h.y)-vec2(.0150,.9935))*vec2(.70,1.3)));hole=max(hole,(1.-smoothstep(.0006,.0018,abs(h.z)))*step(h.y,.996));
  vec3 c=mix(coat(vm)*.72,mix(mix(vec3(.17,.084,.070),vec3(.022,.018,.018),smoothstep(-1.1,.25,ne)),vec3(.010),hole*.9),nose);c=lit(c,n,v,vm.z,.5);c+=nose*(1.-hole)*key*pow(max(dot(reflect(-normalize(keyDir),n),v),0.),18.)*.30;gl_FragColor=vec4(mix(c,fogC,smoothstep(fog.x,fog.y,length(cameraPosition-vw))),1.);
 #include <colorspace_fragment>
 }` }));
@@ -99,8 +100,8 @@ ${LIGHT}uniform float form;varying vec4 vm;varying vec3 vn,vw,vo;void main(){if(
   at(f, "root", "fpos", 4, false, 1); at(f, "nor", "fnor", 4, true, 1); at(f, "lay", "fdir", 4, true, 1); at(f, "bi", "fbi", 4, false, 1); at(f, "bw", "fbw", 4, true, 1); at(f, "ma", "fma", 4, true, 1); at(f, "lock", "flock", 4, true, 1);
   const total = info.parts.fpos[1] / 4; f.instanceCount = Math.floor(total * hairs);
   const home = new THREE.InstancedBufferAttribute(new Float32Array(total * 3), 3); f.setAttribute("home", home);
-  const fur = new THREE.Mesh(f, new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: uni, vertexShader: `${SKIN(N)}${LIGHT}attribute vec4 root,nor,lay,ma,lock;attribute vec3 home;uniform float form,time,fluff,px,hot,keep;uniform vec3 dust,wind,drift[${N}];uniform vec4 touch[${TOUCH}];uniform vec3 push[${TOUCH}];varying vec3 vc;
-void main(){mat4 s=skin();vec3 r=root.xyz/16000.;r+=lungs(r,nor.xyz);float live=1.-smoothstep(keep-.10,keep,float(gl_InstanceID)/${total}.);float tw=position.z,r1=fract(ma.w*51.3+root.x*.0137),r2=fract(ma.w*23.9+root.z*.0191);float L=root.w/16000.*fluff*(.55+.45*live)*(1.-tw*(.10+.38*r1));vec4 w=modelMatrix*(s*vec4(r,1.));mat3 m=mat3(modelMatrix)*mat3(s);vec3 n=normalize(m*nor.xyz),d=normalize(m*lay.xyz);{vec3 sd=normalize(cross(n,d));w.xyz+=tw*(sd*(r1-.5)+d*(r2-.5))*.0085*smoothstep(.006,.03,L);d=normalize(d+tw*sd*(r2-.5)*.42+tw*n*(r1-.4)*.25);}
+  const fur = new THREE.Mesh(f, new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: uni, vertexShader: `${SKIN(N, info.up)}${LIGHT}attribute vec4 root,nor,lay,ma,lock;attribute vec3 home;uniform float form,time,fluff,px,hot,keep;uniform vec3 dust,wind,drift[${N}];uniform vec4 touch[${TOUCH}];uniform vec3 push[${TOUCH}];varying vec3 vc;
+void main(){mat4 s=skin();vec3 r=root.xyz/13500.;r+=lungs(r,nor.xyz);float live=1.-smoothstep(keep-.10,keep,float(gl_InstanceID)/${total}.);float tw=position.z,r1=fract(ma.w*51.3+root.x*.0137),r2=fract(ma.w*23.9+root.z*.0191);float L=root.w/13500.*fluff*(.55+.45*live)*(1.-tw*(.10+.38*r1));vec4 w=modelMatrix*(s*vec4(r,1.));mat3 m=mat3(modelMatrix)*mat3(s);vec3 n=normalize(m*nor.xyz),d=normalize(m*lay.xyz);{vec3 sd=normalize(cross(n,d));w.xyz+=tw*(sd*(r1-.5)+d*(r2-.5))*.0085*smoothstep(.006,.03,L);d=normalize(d+tw*sd*(r2-.5)*.42+tw*n*(r1-.4)*.25);}
  float h=position.y,soft=smoothstep(.006,.034,L);
  vec3 b=vec3(0.);float hit=0.;if(hot>.5)for(int i=0;i<${TOUCH};i++){vec3 q=w.xyz-touch[i].xyz;float k=exp(-dot(q,q)*95.);b+=push[i]*k;hit+=abs(touch[i].w)*k;}
  vec3 dr=(drift[int(bi.x+.5)]*bw.x+drift[int(bi.y+.5)]*bw.y+drift[int(bi.z+.5)]*bw.z+drift[int(bi.w+.5)]*bw.w)/dot(bw,vec4(1.));float g=sin(time*.9-w.x*1.7+w.y*.8)*.5+sin(time*.53+w.z*2.1+w.x*.6)*.5;b+=(wind*(.75+.35*g)-dr)*(.25+.75*soft);
@@ -185,7 +186,7 @@ void main(){vec3 N=normalize(n),V=normalize(v),A=normalize(vec3(.965,.05,.255*z)
   function trail(dt) { const n = Math.max(1, Math.ceil(dt / 0.009)), h = dt / n; for (let i = 0; i < N; i++) { const o = hair[i]; now.copy(mid[i]).applyMatrix4(mats[i]).applyMatrix4(group.matrixWorld); if (!settled || !dt || now.distanceToSquared(o.p) > 1) { o.p.copy(now); o.v.set(0, 0, 0); } else for (let k = 0; k < n; k++) { pull.copy(now).sub(o.p).multiplyScalar(420).addScaledVector(o.v, -23); o.v.addScaledVector(pull, h); o.p.addScaledVector(o.v, h); } uni.drift.value[i].copy(now).sub(o.p).multiplyScalar(2.6).clampLength(0, 0.62); } settled = true; }
 
   /* ── A hand on the fur: where a line of sight meets the body, and what it leaves behind ── */
-  const BODY = [["pelvis", 0.20], ["spine", 0.205], ["chest", 0.21], ["neck", 0.17], ["head", 0.115], ...[0, 1, 2, 3, 4, 5, 6].map(i => ["t" + i, 0.115]), ...["hL", "hR", "fL", "fR"].flatMap(k => [[k + 0, 0.12], [k + 1, 0.075], [k + 2, 0.06]])].map(([n, r]) => [id[n], r, n]);
+  const BODY = [["pelvis", 0.20], ["spine", 0.20], ["chest", 0.22], ["neck", 0.17], ["head", 0.115], ...[0, 1, 2, 3, 4, 5, 6].map(i => ["t" + i, 0.115]), ...["hL", "hR", "fL", "fR"].flatMap(k => [[k + 0, 0.12], [k + 1, 0.075], [k + 2, 0.06]])].map(([n, r]) => [id[n], r, n]);
   function hitTest(ray) {
     let best = null; const a = new V3(), b = new V3(), on = new V3(), seg = new V3();
     for (const [i, r, n] of BODY) { a.copy(rest[i][0]).applyMatrix4(mats[i]).applyMatrix4(group.matrixWorld); b.copy(rest[i][1]).applyMatrix4(mats[i]).applyMatrix4(group.matrixWorld); const d2 = ray.distanceSqToSegment(a, b, on, seg); if (d2 < r * r) { const near = on.distanceTo(ray.origin) - Math.sqrt(r * r - d2); if (!best || near < best.far) best = { far: near, part: n, point: ray.at(near, new V3()) }; } }
