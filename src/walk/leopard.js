@@ -1,5 +1,6 @@
 /* Musu, the 3D snow leopard: loads the sculpt, moves the skeleton, draws coat and eyes.
    Poses are plain numbers, so any pose can blend into any other. */
+import info from "./leopard.json";
 import * as THREE from "three";
 const { Vector3: V3, Quaternion: Q, Matrix4: M4 } = THREE;
 export const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -72,9 +73,12 @@ uniform vec3 smoke;vec3 coat(vec4 ma){vec3 c=mix(pale,warm,smoothstep(0.,.55,ma.
 vec3 lit(vec3 c,vec3 n,vec3 v,float ao,float tip){float d=dot(n,normalize(keyDir));float w=smoothstep(-.35,1.,d);float r=pow(1.-clamp(dot(n,v),0.,1.),3.)*smoothstep(-.3,.6,n.y+.35*d);
 return c*(sky*(.45+.55*(n.y*.5+.5))*mix(.30,1.,ao)+key*w*mix(.45,1.,ao))*mix(.58,1.10,tip*(2.-tip))+rim*r*ao*.7;}`;
 
-export async function loadLeopard(path, { hairs = 1 } = {}) {
-  const [info, buf] = await Promise.all([fetch(new URL("./leopard.json", import.meta.url)).then(r => r.json()), fetch(new URL("./leopard.bin", import.meta.url)).then(r => r.arrayBuffer())]);
-  const TY = { int16: Int16Array, int8: Int8Array, uint8: Uint8Array, uint32: Uint32Array }, get = n => { const [o, c, t] = info.parts[n]; return new TY[t](buf, o, c); };
+/* The files are gzip, with the numbers stored byte by byte in columns (tools/pack_leopard.py). A phone never asks for the hairs it will not draw */
+export const PHONE = 0.42;
+const grab = async url => { const r = await fetch(url); if (!r.ok) throw new Error(`${r.status} ${url}`); if (window.DecompressionStream) return new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()); const { gunzipSync } = await import("three/examples/jsm/libs/fflate.module.js"); return gunzipSync(new Uint8Array(await r.arrayBuffer())); };
+export async function loadLeopard({ hairs = 1 } = {}) {
+  const [body, furA, furB] = await Promise.all([grab(new URL("./body.bin", import.meta.url)), grab(new URL("./fur.bin", import.meta.url)), hairs > PHONE ? grab(new URL("./fur-more.bin", import.meta.url)) : null]);
+  const TY = { int16: Int16Array, int8: Int8Array, uint8: Uint8Array, uint32: Uint32Array }, get = n => { const [, t, cols] = info.parts[n], from = [[body, "body"], [furA, "fur"], [furB, "more"]].filter(([b, k]) => b && info.packs[k][n]).map(([b, k]) => [b, ...info.packs[k][n]]), T = TY[t], w = cols * T.BYTES_PER_ELEMENT, out = new Uint8Array(from.reduce((v, q) => v + q[2], 0) * w); let at = 0; for (const [b, o, rows] of from) { for (let j = 0; j < w; j++) for (let i = 0, p = o + j * rows, q = at * w + j; i < rows; i++, q += w) out[q] = b[p + i]; at += rows; } return new T(out.buffer); };
   const hd = (x, y, z) => new V3(0.56 + ((x < 0.74 ? x : 0.74 + (x - 0.74) * info.mz) - 0.56) * info.hs, 1 + info.up + (y - info.dr * ramp(x, 0.725, 0.83) - 1) * info.hs, z * info.hs), N = info.bones.length, id = Object.fromEntries(info.bones.map((b, i) => [b, i])), rest = info.rest.map(r => [new V3(r[0], r[1], r[2]), new V3(r[3], r[4], r[5])]), len = rest.map(([a, b]) => a.distanceTo(b)), dir = rest.map(([a, b]) => b.clone().sub(a).normalize());
   const mats = Array.from({ length: N }, () => new M4()), C = (r, g, b) => ({ value: new THREE.Color(r, g, b) }), uni = {
     bones: { value: mats }, pale: C(0.90, 0.895, 0.88), warm: C(0.70, 0.705, 0.715), smoke: C(0.44, 0.45, 0.47), ink: C(0.030, 0.027, 0.027),
@@ -100,8 +104,8 @@ ${LIGHT}uniform float form;varying vec4 vm;varying vec3 vn,vw,vo;void main(){if(
   /* Coat: every hair is a tiny curved blade that wind and a hand can bend */
   const f = new THREE.InstancedBufferGeometry(); { const p = [], ix = [], n = hairs < 1 ? 1 : 3; for (let b = 0; b < n; b++) { const o = b * 7; p.push(-1, 0, b, 1, 0, b, -0.86, 0.34, b, 0.86, 0.34, b, -0.52, 0.70, b, 0.52, 0.70, b, 0, 1, b); ix.push(o, o + 1, o + 2, o + 2, o + 1, o + 3, o + 2, o + 3, o + 4, o + 4, o + 3, o + 5, o + 4, o + 5, o + 6); } f.setAttribute("position", new THREE.BufferAttribute(new Float32Array(p), 3)); f.setIndex(ix); }
   at(f, "root", "fpos", 4, false, 1); at(f, "nor", "fnor", 4, true, 1); at(f, "lay", "fdir", 4, true, 1); at(f, "bi", "fbi", 4, false, 1); at(f, "bw", "fbw", 4, true, 1); at(f, "ma", "fma", 4, true, 1); at(f, "lock", "flock", 4, true, 1);
-  const total = info.parts.fpos[1] / 4; f.instanceCount = Math.floor(total * hairs);
-  const home = new THREE.InstancedBufferAttribute(new Float32Array(total * 3), 3); f.setAttribute("home", home);
+  const total = info.parts.fpos[0] / 4; f.instanceCount = Math.floor(total * hairs);
+  const home = new THREE.InstancedBufferAttribute(new Float32Array(f.attributes.root.count * 3), 3); f.setAttribute("home", home);
   const fur = new THREE.Mesh(f, new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: uni, vertexShader: `${SKIN(N, info.up)}${LIGHT}attribute vec4 root,nor,lay,ma,lock;attribute vec3 home;uniform float form,time,fluff,px,hot,keep;uniform vec3 dust,wind,drift[${N}];uniform vec4 touch[${TOUCH}];uniform vec3 push[${TOUCH}];varying vec3 vc;
 void main(){mat4 s=skin();vec3 r=root.xyz/13500.;r+=lungs(r,nor.xyz);float live=1.-smoothstep(keep-.10,keep,float(gl_InstanceID)/${total}.);float tw=position.z,r1=fract(ma.w*51.3+root.x*.0137),r2=fract(ma.w*23.9+root.z*.0191);float L=root.w/13500.*fluff*(.55+.45*live)*(1.-min(tw,1.)*(.10+.38*r1));vec4 w=modelMatrix*(s*vec4(r,1.));mat3 m=mat3(modelMatrix)*mat3(s);vec3 n=normalize(m*nor.xyz),d=normalize(m*lay.xyz);{vec3 sd=normalize(cross(n,d));d=normalize(d+(sd*lock.w*.42+n*lock.w*.16)*smoothstep(.016,.05,L));w.xyz+=tw*(sd*(r1-.5)+d*(r2-.5))*.0085*smoothstep(.006,.03,L);d=normalize(d+tw*sd*(r2-.5)*.42+tw*n*(r1-.4)*.25);}
  float h=position.y,soft=smoothstep(.006,.034,L);

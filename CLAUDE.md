@@ -14,47 +14,30 @@ No linter or test runner is configured.
 
 ## Stack
 
-React 18 + Vite SPA. Key libraries:
-- **Three.js / @react-three/fiber / @react-three/drei** — 3D orb navigation menu
-- **GSAP + @gsap/react** — all animations (scroll reveals, transitions, orb entrance)
-- **Lenis** — smooth scroll, integrated with GSAP's ticker
+Vite with two plain pages, no framework:
+- **Three.js**: the leopard, the world and the climb
+- **Lenis**: smooth scroll, **GSAP**: its ticker and easing
+- `fflate` (shipped with Three.js) unpacks the leopard in browsers without `DecompressionStream`
 
 ## Architecture
 
-The app is a single-page portfolio with a scroll-based layout. All sections are rendered in `App.jsx` and separated into section components.
-
-### Component map
+The live site is the walk: `index.html` (the story) and `work.html` (the longer page about the work). `vite.config.js` builds only these two. The old React site is still in `src/App.jsx`, `src/components/` and `src/photos/`, but nothing loads or builds it. `sketches/` holds early drafts, also not built.
 
 | File | Role |
 |------|------|
-| `App.jsx` | Root — loader, hero, global CSS, page assembly |
-| `components/LenisProvider.jsx` | Singleton Lenis instance + GSAP ScrollTrigger bridge. Exports `useLenis()`, `useGsapReveal()`, `getLenis()` |
-| `components/OrbMenu.jsx` | Fixed bottom-right 3D nav orb (R3F Canvas + GSAP popup) |
-| `components/Work.jsx` | Moneyview section, scroll only: a sticky stage where a box loads and opens (GSAP scrub), then Prima, then `BuildsWheel` |
-| `components/BuildsWheel.jsx` | Curved wheel of names that turns on scroll; the name at the pointer has its story open beside it (AI Agents and Analytics) |
-| `components/RootStage.jsx` | Front page canvas: WHY? made of dots, roots that grow down on scroll past four questions, and the gem they end in |
-| `components/scroll.js` | `scrub()`, `ramp()` and `usePlain()` helpers for the scroll stages |
-| `components/Skills.jsx` | 3D cylinder of skill words |
-| `components/Projects.jsx` | Projects section: Mirror, whose name and reflection lock together on scroll |
-| `components/Frames.jsx` | Photo gallery (`src/photos/`) with parallax and an optional like button, no lightbox |
-| `components/LocationBox.jsx` | Location box in the hero, bottom-left (hidden on mobile) |
-| `api/visitors.js`, `api/likes.js` | Vercel functions at the project root, using the Redis client in `api/_redis.js` (database variables are prefixed `august_stone_`; previews count under separate keys) |
-| `components/Writing.jsx` | Writing list by month; a post becomes a link once it has a real `href` |
-| `components/PrimaDiagram.jsx` | Pure SVG architecture diagram for the PRIMA product |
-| `components/Footer.jsx` | Footer with contact links |
+| `index.html`, `src/walk/journey.js` | The walk: Sathvik tells the story in the first person while Musu, the snow leopard, walks it on scroll. The leopard never speaks. Order: hello, what inspires them with the Axelrod quote, Moneyview, five data scenes in three areas, a wordless close-up, Mirror, the leap, how Sathvik builds in four steps (`#craft`, at dusk, spoken as subtitles in `#sub`), contact links. `?test` exposes `window.J` for checks |
+| `work.html`, `src/walk/jobs.js` | Longer project page, and the short project list the walk uses (`JOBS`, with the numbers shown, and `AREAS`), plus `CRAFT`, the four steps (Need, Strategy, Planning, Implementation) and their subtitle lines; no skills, the resume has those. Only use numbers Sathvik has given or that are in the resume. Lead with impact, never with how slow a first version was |
+| `src/walk/leopard.js`, `life.js` | The leopard's body, fur and poses; ears, eyes, breathing and other small movements |
+| `src/walk/world.js`, `glass.js` | Mountains, forest and lake; the light falloff across the frame that keeps words readable (`flag()`, no blur), dissolves between shots, glow and sharpness. `vale` turns the low sky to mist during the climb |
+| `src/walk/climb.js` | The climb shown while scrolling back: how Musu got up to the ridge. `STEPS` are the nine things Musu stands on (ground, log, rock, two boughs, rock, leaning pine, rock, ridge), `WHEN2` and `SKIES` the light from night to the story's sunrise, `SHOTS` the camera by place in the story |
+| `src/walk/views.js` | The view count, used by both pages |
+| `src/walk/tools/sculpt_leopard.py`, `pack_leopard.py` | Generate `leopard.json`, `body.bin`, `fur.bin` and `fur-more.bin` |
+| `api/visitors.js`, `api/_redis.js` | Vercel function and Redis client behind the count (database variables are prefixed `august_stone_`; previews count under separate keys). `api/likes.js` belongs to the old site |
+| `public/` | `favicon.ico`, `icon-180.png`, `icon-192.png` (Musu's real 3D face, never a drawing: it looked like a cartoon tiger), `preview.jpg` (1200x630, shown when the link is shared) and `resume.pdf` |
 
-### Sketch of the next design
+**Loading:** phones fetch `body.bin` and `fur.bin` (3.7 MB); computers also fetch `fur-more.bin` (7.2 MB in all). `fur.bin` holds the first 42% of the hairs, the same share as `PHONE` in `leopard.js` and `SHARE` in `pack_leopard.py`: change both together. If loading takes over half a second, the first words show at once on a sunrise gradient (`openWith()`, `greeted`) and only Musu forms from dots afterwards.
 
-`sketches/` holds standalone pages for the next version of the site. They run on the dev server (`/sketches/journey.html`). `vite.config.js` also builds them for Vercel previews and local builds, but leaves them out when `VERCEL_ENV` is `production`.
-
-| File | Role |
-|------|------|
-| `sketches/journey.html`, `journey.js` | The walk: Sathvik tells the story in the first person while Musu, the snow leopard, walks it on scroll. The leopard never speaks. Order: hello, what inspires them with the Axelrod quote, Moneyview, five data scenes in three areas, a wordless close-up, Mirror, the leap, how Sathvik builds in four steps (`#craft`, at dusk, spoken as subtitles in `#sub`), contact links. `?test` exposes `window.J` for checks |
-| `sketches/work.html`, `jobs.js` | Longer project page, and the short project list both pages use (`JOBS`, with the numbers shown, and `AREAS`), plus `CRAFT`, the four steps (Need, Strategy, Planning, Implementation) and their subtitle lines; no skills, the resume has those. Only use numbers Sathvik has given or that are in the resume. Lead with impact, never with how slow a first version was |
-| `sketches/leopard3d/leopard.js`, `life.js` | The leopard's body, fur and poses; ears, eyes, breathing and other small movements |
-| `sketches/leopard3d/world.js`, `glass.js` | Mountains, forest and lake; the light falloff across the frame that keeps words readable (`flag()`, no blur), dissolves between shots, glow and sharpness |
-| `sketches/leopard3d/climb.js` | The climb shown while scrolling back: how Musu got up to the ridge. `STEPS` are the nine things Musu stands on (ground, log, rock, two boughs, rock, leaning pine, rock, ridge), `WHEN2` and `SKIES` the light from night to the story's sunrise, `SHOTS` the camera by place in the story |
-| `sketches/tools/sculpt_leopard.py` | Generates `leopard.bin` and `leopard.json` |
+**Views:** the page shows the number of visitors as "N views", at the bottom of the opening and under the contact links. A browser counts once as a visitor and once per tab session as a visit. If the call fails nothing is shown; never add a made-up fallback. `npm run dev` does not serve `/api`, so the count is hidden locally. Vercel Web Analytics loads from both pages. When the opening changes, take `preview.jpg` again.
 
 Words sit directly in the scene: no boxes, panes, cards, haze or blur behind text, and nothing over the lake's reflections. The background only goes soft in the close-ups that have no words (`SOFT`), and Musu stays sharp in them. `flag()` in `glass.js` only limits how bright or dark the scene gets towards the words, and it leaves Musu alone (the leopard is drawn with alpha 0). When a scene or its light changes, measure text contrast against the real pixels (4.5 for small text, 3 for large), including the name and menu.
 
@@ -70,19 +53,9 @@ When a computer cannot keep up, `ease()` thins the fur first, then lowers sharpn
 
 ### Key patterns
 
-**Theme:** getting to the root of things (games, tech, business, good products). The front page opens on a question, not a name, and gives away little about work; his name stays small in the corner.
+**Scroll, not clicks:** content must never sit behind a click, popup or overlay. Reveal it on scroll. Only real links respond to clicks.
 
-**Scroll, not clicks:** content must never sit behind a click, popup or overlay. Reveal it on scroll. Only real links, the optional photo like and the touch menu respond to clicks.
-
-**Scroll stages:** a tall section with a `position:sticky` screen inside, driven by `scrub(trigger, draw)`. Every stage needs a plain version, used when `usePlain()` is true (reduced motion or a very short screen), and its words must exist as real text, not only on a canvas. Mark dark sections with `data-dark` so the orb label turns light.
-
-**GSAP reveal:** Elements with className `rv` (opacity:0 in CSS) are animated in on scroll via `useGsapReveal()` in `LenisProvider.jsx`. Dynamic/conditional content must NOT use `rv` (it would stay invisible when conditionally rendered after scroll position has passed).
-
-**Cursor pill:** `data-cursor="Label"` on any element shows a floating label pill following the mouse.
-
-**Fonts:** Three custom font families — `Array` (display/headings, from `/fonts/`), `Nippo` (body, from `/fonts/`), `Space Mono` (Google Fonts, labels/meta). CSS is injected as a template literal in `App.jsx`. Nippo has one file, `Nippo-Light.otf`, used for all body text.
-
-**Visitor count:** `useViews()` in `App.jsx` calls `/api/visitors`. A browser counts once as a visitor and once per tab session as a visit. If the call fails, no number is shown; never add a made-up fallback. `npm run dev` does not serve `/api`, so the count is hidden locally. Likes in `Frames.jsx` use `/api/likes` with a localStorage fallback. Vercel Web Analytics loads from `index.html`.
+**Fonts:** two families only, Newsreader (display) and Hanken Grotesk (small text), loaded in the head of both pages.
 
 ## Working rules
 
