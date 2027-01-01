@@ -45,51 +45,42 @@ footer a{text-underline-offset:6px;text-decoration-thickness:1px}
 </head>
 <body>
 <header class="top"><a class="name" href="./journey.html"><b>AT23</b><span>Sathvik Bulusu</span></a>
-<h1>What I built in the forest</h1><p>The walk gave you the short version. This is the longer one. I worked on applied AI in Moneyview’s Consumer Insights team from September 2025 to June 2026. I spent the first two months learning how the research was done by hand. Then I started to build.</p></header>
+<h1>The work at Moneyview</h1><p>I worked on applied AI in Moneyview’s Consumer Insights team from September 2025 to June 2026. I spent the first two months learning how the research was done by hand. Then I started to build.</p></header>
 <div class="page">
 <aside><nav aria-label="Projects"><ul>
-<li><a href="#research">AI research platform</a></li><li><a href="#voice">Voice agents</a></li><li><a href="#transcripts">Call transcripts</a></li><li><a href="#cohorts">Cohort splitter</a></li><li><a href="#groups">Focus groups</a></li><li><a href="#dashboards">Dashboards</a></li></ul>
+<li><a href="#research">AI research automation</a></li><li><a href="#voice">AI voice agents</a></li><li><a href="#dashboards">Analytical dashboards</a></li><li><a href="#groups">Focus groups</a></li></ul>
 <a class="back" href="./journey.html#research">Back to the walk</a></nav></aside>
 <main>
-<article id="research"><h2>AI research platform</h2><p class="won">Six researchers use it every day.</p>
-<h3>The problem</h3><p>One study means 300 to 500 people answering 15 to 20 open questions. Someone has to read every answer and decide what it is about. The team did this by hand for days, or with a script that could handle one column, or by pasting answers into a chatbot and hoping the results matched.</p>
+<article id="research"><h2>AI research automation</h2><p class="won">From weeks to hours.</p>
+<h3>The problem</h3><p>One study means 300 to 500 people answering 15 to 20 open questions. Someone has to read every answer and decide what it is about. The team did this by hand, or with a script that could handle one column, or by pasting answers into a chatbot and hoping the results matched.</p>
 <ol class="path"><li><b>A spreadsheet goes in</b>Every open question, untouched</li><li><b>The team sets the topics</b>With a few examples of each</li><li><b>AI reads in batches</b>It can only pick from that list</li><li><b>Clean results come out</b>Ready for charts and reports</li></ol>
 <h3>What I built</h3><p>A full product the team can run without me. It works with more than one AI provider, keeps every project, tracks what each run costs and logs what happened. The key choice was to make the model pick from the team’s own list of topics. It cannot invent a new label halfway through.</p>
-<h3>What I learned</h3><p>My early version did its work inside the browser, which only lets six requests through at a time. One large run took nine and a half hours. I moved the work to a server and told the model to spend less time thinking about simple choices. The same data then took eight minutes.</p></article>
+<h3>What changed</h3><p>A study that took weeks to sort now comes back in hours, and six researchers use the platform every day.</p></article>
 
-<article id="voice"><h2>Voice agents</h2><p class="won">More than 45,000 calls so far.</p>
-<h3>The problem</h3><p>To learn why people stay or leave, you have to talk to them. The team could not phone every customer.</p>
+<article id="voice"><h2>AI voice agents</h2><p class="won">More than 45,000 calls made and analysed in three months.</p>
+<h3>The problem</h3><p>People signed up and then never started. To learn why, someone had to ask them, and the team could not phone every one.</p>
 <ol class="path"><li><b>The agent calls</b>And says why it is calling</li><li><b>A real conversation</b>It listens and follows up</li><li><b>The reason is written down</b>In the same form each time</li><li><b>The team sees the pattern</b>On a live dashboard</li></ol>
-<h3>What I built</h3><p>I designed and tuned the conversations for two studies. One was about keeping customers, the other about people who dropped off partway. I also built the step that pulls the reasons out of each call, and the dashboards that show them.</p>
+<h3>What I built</h3><p>I designed and tuned the conversations, built the step that pulls the reason out of each call, and made the dashboards that show those reasons together.</p>
+<h3 id="cohorts">Choosing who to call</h3><p>The agents come with a cohort splitter. A researcher sets the rules once, runs it on the latest data, and the right groups come back ready to call. What took 25 minutes by hand now takes 20 seconds.</p>
 <h3>What I learned</h3><p>Speech breaks AI in ways that typing does not. People pause, change their minds and talk over the question. I wanted to work where the input is messy.</p></article>
 
-<article id="transcripts"><h2>Call transcripts</h2><p class="won">One shared list the support team works from.</p>
-<h3>The problem</h3><p>An internal tool read support calls and named the issue in each one. It would file one call under “network issue” and the next under “network issues”. The same problem was split into many small ones, so nobody could see how big it was.</p>
-<ol class="path"><li><b>A call is written out</b>Messy, as people speak</li><li><b>AI compares it with examples</b>Of each known problem</li><li><b>One label is chosen</b>From one fixed list</li><li><b>The count is right</b>And feeds the dashboard</li></ol>
-<h3>What I built</h3><p>I rebuilt how the tool asks its questions. It now sees clear examples and has to answer in a fixed format, so the same problem always gets the same name.</p>
-<h3>What I learned</h3><p>People relied on this tool every day. Fixing it was worth more than shipping something new beside it.</p></article>
 
-<article id="cohorts"><h2>Cohort splitter</h2><p class="won">25 minutes became 20 seconds.</p>
-<h3>The problem</h3><p>Before any study could start, a researcher had to pick the right groups of customers. The logic was the same each time and the data was new, so they rebuilt it by hand.</p>
-<ol class="path"><li><b>Set the choices once</b>Who belongs in each group</li><li><b>Run it</b>On the latest data</li><li><b>Groups come back</b>Ready to contact</li></ol>
-<h3>What I built</h3><p>A tool that does the whole step. The researcher sets the rules once and runs it whenever a study begins.</p>
-<h3>What I learned</h3><p>I kept seeing the same delay in every project. When a problem repeats like that, it deserves one proper fix.</p></article>
+
+<article id="dashboards"><h2>Analytical dashboards</h2><p class="won">1M+ support tickets, and a clear view of what to fix.</p>
+<h3>Customer support</h3><p>Customer support had a flood of tickets and no single view of where the product was letting people down. I was asked to find out. I analysed more than a million of them and showed the head of customer support which parts of the product needed attention. That work helped shape a hiring decision.</p>
+<h3>Income groups</h3><p>Senior researchers rebuilt the same income groups for every study. This one keeps them up to date across every Moneyview product.</p>
+<h3>Women’s lending</h3><p>There was no clear view of how different groups repay. This one made it visible, and it helped shift campaigns towards lending for women.</p>
+<h3>What I learned</h3><p>A dashboard only matters if someone acts on it. I build for the decision first, and the chart comes after.</p></article>
 
 <article id="groups"><h2>Focus groups</h2><p class="won">Every discussion in one place.</p>
 <h3>The problem</h3><p>The team had run many group discussions, and each one lived in its own file. Nobody could compare two studies or look back at what people said before.</p>
 <h3>What I built</h3><p>A dashboard that brings every discussion together, so the team can compare studies and see how far each one has come.</p>
 <h3>What I learned</h3><p>Good research was getting lost after one report. I wanted it to keep adding up.</p></article>
-
-<article id="dashboards"><h2>Dashboards</h2><p class="won">They helped decide where to hire and who to speak to.</p>
-<h3>Customer support</h3><p>Leaders had no single view of what customers needed help with. This one sorts support tickets with AI and shows how each problem moves from month to month. The head of customer support used it when making a regional hiring decision.</p>
-<h3>Income groups</h3><p>Senior researchers rebuilt the same income groups for every study. This one keeps them up to date across every Moneyview product.</p>
-<h3>Women’s lending</h3><p>There was no clear view of how different groups repay. This one made it visible, and it helped shift campaigns towards lending for women.</p>
-<h3>What I learned</h3><p>A dashboard only matters if someone acts on it. I build for the decision first, and the chart comes after.</p></article>
 </main></div>
-<footer><a class="back2" href="./journey.html#research">Back to the walk</a><a href="./journey.html#mirror-story">See what came next: Mirror</a><a href="./journey.html#contact">Say hello</a></footer>
+<footer><a class="back2" href="./journey.html#research">Back to the walk</a><a href="./journey.html#mirror-story">See what came next: Mirror</a><a href="./journey.html#contact">Contact</a></footer>
 <script>
 const links=[...document.querySelectorAll("aside li a")],back=document.querySelectorAll(".back,.back2"),set=id=>{links.forEach(a=>a.classList.toggle("now",a.hash==="#"+id));back.forEach(b=>b.href="./journey.html#"+id)};
-const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&set(e.target.id)),{rootMargin:"-30% 0px -60% 0px"});document.querySelectorAll("article").forEach(a=>io.observe(a));set((location.hash||"#research").slice(1));addEventListener("load",()=>setTimeout(()=>document.documentElement.classList.add("smooth"),400));
+const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&set(e.target.id)),{rootMargin:"-30% 0px -60% 0px"});document.querySelectorAll("article").forEach(a=>io.observe(a));set((location.hash==="#cohorts"?"#voice":location.hash||"#research").slice(1));addEventListener("load",()=>setTimeout(()=>document.documentElement.classList.add("smooth"),400));
 </script>
 </body>
 </html>

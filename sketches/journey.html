@@ -9,7 +9,7 @@
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 :root{--edge:max(4.4vw,24px);--pad:0px}
-body{background:#DDE3E4;color:#12171A;font-family:'Hanken Grotesk',sans-serif;overflow-x:hidden;font-size:clamp(1.02rem,1.16vw,1.3rem);line-height:1.52;-webkit-font-smoothing:antialiased;transition:color .35s ease}
+body{background:#0B1114;color:#F6F2E8;font-family:'Hanken Grotesk',sans-serif;overflow-x:hidden;font-size:clamp(1.02rem,1.16vw,1.3rem);line-height:1.52;-webkit-font-smoothing:antialiased;transition:color .35s ease}
 h1,h2,h3,.serif{font-family:'Newsreader',serif;font-weight:400;letter-spacing:-.022em;line-height:1.06;text-wrap:balance}
 #walk{position:relative}
 #view{position:fixed;inset:0;width:100%;height:100vh;height:100svh;overflow:hidden;touch-action:pan-y}
@@ -31,14 +31,15 @@ nav a:hover,nav a:focus-visible{background-size:100% 1px}
 .say p{margin-top:.95em;max-width:39ch;text-wrap:pretty}
 #hello{left:var(--edge)}
 #hello .big{font-family:'Newsreader',serif;font-weight:700;letter-spacing:0;line-height:.92;white-space:nowrap;margin:0;max-width:none}
-#hello p+p{font-family:'Newsreader',serif;font-size:clamp(1.5rem,2.3vw,2.5rem);line-height:1.2;letter-spacing:-.015em;max-width:17em;text-wrap:balance;margin-top:.7em}
-#hint{position:absolute;left:var(--edge);bottom:30px;opacity:0;font-size:1rem}
+#hello p+p{font-family:'Newsreader',serif;font-size:clamp(1.5rem,2.3vw,2.5rem);line-height:1.2;letter-spacing:-.015em;max-width:min(17em,calc(100vw - 44px));text-wrap:balance;margin-top:.7em}
+#hint{position:absolute;z-index:3;left:var(--edge);bottom:30px;opacity:0;font-size:1rem}
 #jobs,#craft,#mirror{position:absolute;inset:0;opacity:0;visibility:hidden}
+#craft h2{position:absolute;font-size:clamp(1.35rem,1.75vw,2.1rem);white-space:nowrap}
 #jobs h3,#craft h3{position:absolute;left:0;top:0;transform-origin:0 50%;white-space:nowrap;font-size:clamp(1.8rem,2.7vw,3.2rem);line-height:1;will-change:transform,opacity}
 .in{position:absolute;left:0;top:0;opacity:0}
 .in p{text-wrap:pretty}
 .in .won,.num b,.vs b{font-family:'Newsreader',serif;font-weight:400;letter-spacing:-.02em;line-height:1.1}
-.in .won{text-wrap:balance;font-size:1.7em}
+.in .won{text-wrap:balance;font-size:clamp(2rem,3.1vw,3.7rem)}
 .in>p:not(:first-child),.in>div+p{margin-top:.8em}
 .num b{display:block;font-size:clamp(2.7rem,5vw,5.8rem);line-height:.98;font-variant-numeric:lining-nums tabular-nums}
 .vs div{display:grid;grid-template-columns:auto 1fr;align-items:baseline;column-gap:.7em}
@@ -48,12 +49,14 @@ nav a:hover,nav a:focus-visible{background-size:100% 1px}
 .vs i{grid-column:1/-1;height:3px;margin-top:.35em;background:currentColor;transform-origin:0 50%;min-width:3px}
 .go{display:inline-block;color:inherit;font-weight:500;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px;pointer-events:auto;transition:text-underline-offset .35s cubic-bezier(.16,1,.3,1)}
 .in .go{margin-top:1em}
-/* The tools of each step light up one by one */
-.kit{list-style:none;display:flex;flex-wrap:wrap;gap:.18em .95em;margin-top:.95em;font-family:'Newsreader',serif;font-size:1.42em;line-height:1.25;letter-spacing:-.015em}
-.kit li{will-change:opacity}
+#craft h3{font-size:clamp(2.6rem,4.6vw,5.4rem);transform-origin:0 50%}
+/* What is said, in the lower bar, as in a film */
+#sub{position:absolute;left:0;right:0;bottom:0;height:var(--bar);z-index:3;pointer-events:none}
+#sub p{position:absolute;left:50%;top:50%;width:min(92vw,46em);transform:translate(-50%,-50%);text-align:center;color:#F6F2E8;font-size:clamp(1.05rem,1.45vw,1.6rem);line-height:1.35;text-wrap:balance}
 .go:hover,.go:focus-visible{text-underline-offset:10px}
 #mirror .w{position:absolute;left:0;top:0;line-height:1;white-space:nowrap;transform-origin:0 80%;will-change:transform}
 #mirror .intro,#mirror .f{position:absolute;left:0;top:0;opacity:0;will-change:transform,opacity;text-wrap:pretty}
+#mirror .intro{font-family:'Newsreader',serif;font-size:clamp(1.3rem,1.75vw,2.1rem);line-height:1.25;letter-spacing:-.012em}
 #mirror .f h3{font-size:clamp(1.5rem,2.05vw,2.4rem)}
 #mirror .f p{margin-top:10px;max-width:40ch}
 #mirror i{position:absolute;left:0;top:0;font-style:normal;font-size:1rem;opacity:0;white-space:nowrap}
@@ -89,27 +92,26 @@ header{transition:color .25s ease}.wide header{color:#F6F2E8}
 #end a:hover,#end a:focus-visible{transform:translateX(12px)}
 a:focus-visible{outline:2px solid currentColor;outline-offset:6px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media(max-width:760px){:root{--edge:20px}body{line-height:1.42}header{top:14px;left:20px;right:20px}header b{font-size:1.45rem}header span{font-size:.94rem}nav{gap:15px;padding-top:4px}nav a:first-child{display:none}#hello,#hint{left:20px}#hint{bottom:18px}.say h2{font-size:1.95rem}.say p{margin-top:.7em}#jobs h3,#craft h3{font-size:1.75rem}.in .won,.vs b{font-size:1.45em}.num b{font-size:2.7rem}.vs div+div{margin-top:.3em}.in>div+p,.in>p:not(:first-child){margin-top:.55em}#love blockquote{margin-top:1em}#love cite{margin-top:.4em}.in .go{margin-top:.6em}#mirror .f h3{font-size:1.5rem}#mirror .f p{margin-top:6px}#love p{font-size:1.24rem;line-height:1.46}#end h2{font-size:2.15rem}#end ul{margin-top:.8em}#end b{font-size:1.55rem}}
+@media(max-height:479px){:root{--edge:max(4.4vw,20px)}body{font-size:.92rem;line-height:1.38}header{top:12px}.say h2{font-size:1.7rem}#jobs h3{font-size:1.45rem}#craft h2{font-size:1.1rem}#craft h3{font-size:2.3rem}.in .won{font-size:1.5rem}.num b{font-size:1.9rem}.vs b{font-size:1.2em}.in>div+p,.in>p:not(:first-child){margin-top:.35em}.in .go{margin-top:.35em}#mirror .f h3{font-size:1.25rem}#mirror .f p{margin-top:4px}#love p{font-size:1.1rem}#love blockquote{font-size:1.3rem;margin-top:.5em}#love cite{margin-top:.2em}#hint{display:none}#hello p+p{font-size:1.15rem}}
+@media(max-width:760px) and (min-height:480px){:root{--edge:20px}body{line-height:1.42}header{top:14px;left:20px;right:20px}header b{font-size:1.45rem}header span{font-size:.94rem}nav{gap:15px;padding-top:4px}nav a:first-child{display:none}#hello,#hint{left:20px}#hint{bottom:18px;color:#000}.say h2{font-size:1.95rem}.say p{margin-top:.7em}#jobs h3{font-size:1.75rem}#craft h3{font-size:2.5rem}.in .won{font-size:1.9rem}.vs b{font-size:1.45em}.num b{font-size:2.7rem}.vs div+div{margin-top:.3em}.in>div+p,.in>p:not(:first-child){margin-top:.55em}#love blockquote{margin-top:1em}#love cite{margin-top:.4em}.in .go{margin-top:.6em}#mirror .f h3{font-size:1.5rem}#mirror .f p{margin-top:6px}#love p{font-size:1.24rem;line-height:1.46}#end h2{font-size:2.15rem}#end ul{margin-top:.8em}#end b{font-size:1.55rem}}
 @media(prefers-reduced-motion:reduce){.ic,.ic *,nav a,#end a{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div id="walk"><main id="view">
   <canvas id="gl" aria-hidden="true"></canvas>
-  <div class="bar35 up" aria-hidden="true"></div><div class="bar35 down" aria-hidden="true"></div><p id="place" aria-hidden="true"></p>
+  <div class="bar35 up" aria-hidden="true"></div><div class="bar35 down" aria-hidden="true"></div><p id="place" aria-hidden="true"></p><div id="sub"></div>
   <header><div><b>AT23</b><span>Sathvik Bulusu</span></div><nav aria-label="Jump to"><a href="#start">Start</a><a href="#work">Work</a><a href="#mirror-story">Mirror</a><a href="#contact">Contact</a></nav></header>
   <div class="words">
   <h1 class="sr">Hey, I am Sathvik Bulusu. I love building products, end to end.</h1>
   <div class="say" id="hello" data-at="-1 0.85"><p class="big" aria-hidden="true">Hey,<br>I am Sathvik.</p><p>I love building products, end to end.</p></div>
   <p id="hint"></p>
   <div class="say" id="love" data-at="1.3 3.25"><p>Most of my inspiration comes from media and products. The {film} films and series that hold you in one scene. The {pad} games that teach without a word. The {song} songs on repeat until the work is done. And the {box} products so good you forget someone made them.</p><blockquote data-late="2.35"><q>You get one life, so do it all.</q><cite>Bobby Axelrod, Billions</cite></blockquote></div>
-  <div class="say" data-at="4.85 6.0"><h2>Before this, I was an applied AI engineer at Moneyview.</h2><p>I worked on AI research automation, AI voice agents and a set of analytical dashboards. Next, a closer look at the data. The dots show the idea and the numbers are real.</p><a class="go" href="./work.html">Read about each one in detail</a></div>
+  <div class="say" data-at="4.85 6.0"><h2>At Moneyview I worked on AI research automation, AI voice agents, analytical dashboards and a lot more.</h2><a class="go" href="./work.html">Read about each one in detail</a></div>
   <section id="jobs" aria-label="Work at Moneyview"></section>
-  <div class="say" data-at="12.4 13.4"><h2>All that data led to one question.</h2><p>What do people really mean when they tell you something? I wanted to build something that could answer it for anyone.</p></div>
-  <section id="mirror" aria-label="Mirror"><h2 class="w">Mirror</h2><p class="intro">So now I am building this. Mirror is a consumer intelligence platform. It shows a company who its customers truly are, in their own words. It is still growing.</p><a class="go" href="https://prima23.vercel.app" target="_blank" rel="noopener">Open Mirror</a></section>
-  <section id="craft" aria-label="How I build, end to end"></section>
-  <div class="say" id="end" data-at="29.95 99"><h2>That’s me. Come say hello.</h2><ul>
-    <li><a href="https://at23.vercel.app"><b>Portfolio</b><span>at23.vercel.app</span></a></li>
+  <section id="mirror" aria-label="Mirror"><h2 class="w">Mirror</h2><p class="intro">Mirror was built to address the core problem of understanding consumers in the age of AI.</p><a class="go" href="https://prima23.vercel.app" target="_blank" rel="noopener">Open Mirror</a></section>
+  <section id="craft" aria-label="How I build products"><h2>How I build products</h2></section>
+  <div class="say" id="end" data-at="29.95 99"><h2>Whatever I build, I want it to feel like an experience.</h2><ul>
     <li><a href="mailto:bulususathvik7890@gmail.com"><b>Email</b><span>Write to me</span></a></li>
     <li><a href="/resume.pdf" target="_blank" rel="noopener"><b>Resume</b><span>One page</span></a></li>
     <li><a href="https://www.linkedin.com/in/bulusu-sathvik/" target="_blank" rel="noopener"><b>LinkedIn</b><span>bulusu-sathvik</span></a></li>
