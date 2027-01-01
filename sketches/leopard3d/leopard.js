@@ -76,7 +76,7 @@ export async function loadLeopard(path, { hairs = 1 } = {}) {
   const TY = { int16: Int16Array, int8: Int8Array, uint8: Uint8Array, uint32: Uint32Array }, get = n => { const [o, c, t] = info.parts[n]; return new TY[t](buf, o, c); };
   const hd = (x, y, z) => new V3(0.56 + (Math.min(x, 0.74 + (x - 0.74) * info.mz) - 0.56) * info.hs, 1 + (y - 1) * info.hs, z * info.hs), N = info.bones.length, id = Object.fromEntries(info.bones.map((b, i) => [b, i])), rest = info.rest.map(r => [new V3(r[0], r[1], r[2]), new V3(r[3], r[4], r[5])]), len = rest.map(([a, b]) => a.distanceTo(b)), dir = rest.map(([a, b]) => b.clone().sub(a).normalize());
   const mats = Array.from({ length: N }, () => new M4()), C = (r, g, b) => ({ value: new THREE.Color(r, g, b) }), uni = {
-    bones: { value: mats }, pale: C(0.86, 0.84, 0.80), warm: C(0.50, 0.42, 0.325), smoke: C(0.245, 0.225, 0.205), ink: C(0.030, 0.027, 0.027),
+    bones: { value: mats }, pale: C(0.90, 0.895, 0.88), warm: C(0.74, 0.735, 0.725), smoke: C(0.56, 0.565, 0.575), ink: C(0.030, 0.027, 0.027),
     key: C(0.85, 0.82, 0.76), sky: C(0.50, 0.54, 0.60), rim: C(0.28, 0.30, 0.33), keyDir: { value: new V3(0.35, 0.85, 0.55) }, fogC: C(1, 1, 1), fog: { value: new THREE.Vector2(50, 90) },
     form: { value: 1 }, dust: C(0.02, 0.02, 0.03), time: { value: 0 }, hot: { value: 0 }, keep: { value: 1 }, breath: { value: 0 }, drift: { value: Array.from({ length: N }, () => new V3()) }, fluff: { value: 1 }, px: { value: 1 }, wind: { value: new V3() },
     touch: { value: Array.from({ length: TOUCH }, () => new THREE.Vector4(0, -99, 0, 0)) }, push: { value: Array.from({ length: TOUCH }, () => new V3()) },
@@ -123,11 +123,11 @@ void main(){mat4 s=skin();vec3 r=root.xyz/16000.;r+=lungs(r,nor.xyz);float live=
   for (const z of [1, -1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(er, 48, 36), new THREE.ShaderMaterial({ uniforms: { ...look, z: { value: z } }, vertexShader: "varying vec3 n,v,wn,wv;void main(){n=normal;vec4 w=modelMatrix*vec4(position,1.);mat3 m=mat3(modelMatrix);wn=normalize(m*normal);wv=normalize(cameraPosition-w.xyz);v=normalize(transpose(m)*wv);gl_Position=projectionMatrix*viewMatrix*w;}",
     fragmentShader: `uniform vec3 gaze,skyA,skyB,key,sky,keyDir,pale;uniform float z,pupil,lid,glow;varying vec3 n,v,wn,wv;
 float hs(float x){return fract(sin(x*127.1)*43758.5);}float ns(float x){float i=floor(x),f=fract(x);return mix(hs(i),hs(i+1.),f*f*(3.-2.*f));}
-void main(){vec3 N=normalize(n),V=normalize(v),A=normalize(vec3(.965,.05,.255*z)),S=normalize(cross(A,vec3(0.,1.,0.))*-z),U=cross(S,A);if(U.y<0.)U=-U;float a0=dot(N,S),b0=dot(N,U),a=a0*.97-b0*.24,b=b0*.97+a0*.24;
- float w=max(1.-a*a/.92,0.),up=.55*pow(w,.55)-.01,lo=-.68*pow(w,.60);up=mix(up,lo+.03,lid);
+void main(){vec3 N=normalize(n),V=normalize(v),A=normalize(vec3(.965,.05,.255*z)),S=normalize(cross(A,vec3(0.,1.,0.))*-z),U=cross(S,A);if(U.y<0.)U=-U;float a0=dot(N,S),b0=dot(N,U),a=a0*.9945-b0*.105,b=b0*.9945+a0*.105;
+ float w=max(1.-a*a/.92,0.),up=.45*pow(w,.60)-.01,lo=-.68*pow(w,.60);up=mix(up,lo+.03,lid);
  vec3 G=normalize(normalize(mix(A,gaze,.86))+vec3(0.,0.,.27*z)),T=refract(-V,N,.75);float t=(.60-dot(N,G))/min(dot(T,G),-.12);vec3 q=N+T*t;q-=G*dot(q,G);float r=length(q)/.87;vec3 e1=normalize(cross(G,vec3(0.,1.,0.)));float an=atan(q.y,dot(q,e1));
  float fib=ns(an*21.+40.)*.55+ns(an*47.+r*3.+90.)*.45,fr=smoothstep(pupil,pupil+.10,r);
- vec3 c=mix(vec3(.42,.35,.16),vec3(.38,.42,.31),smoothstep(pupil+.02,pupil+.30,r));c=mix(c,vec3(.20,.28,.25),smoothstep(.62,.95,r));c*=.46+.62*fib;c*=1.+.25*sin(r*26.+fib*5.)*.4;c=mix(vec3(.004),c,fr);c=mix(c,vec3(.006,.008,.008),smoothstep(.86,1.02,r));
+ vec3 c=mix(vec3(.42,.43,.30),vec3(.40,.49,.45),smoothstep(pupil+.02,pupil+.30,r));c=mix(c,vec3(.17,.24,.25),smoothstep(.66,.95,r));c*=.46+.62*fib;c*=1.+.25*sin(r*26.+fib*5.)*.4;c=mix(vec3(.004),c,fr);c=mix(c,vec3(.006,.008,.008),smoothstep(.86,1.02,r));
  float d=dot(normalize(wn),normalize(keyDir));float lt=.50+.65*smoothstep(-.4,.9,d)+.55*smoothstep(.1,.7,dot(normalize(q+1e-4),-normalize(U*.8+S*.2)))*r;c*=(sky*1.1+key*.85)*lt;c+=vec3(.30,.55,.34)*glow*(1.-smoothstep(pupil*.5,pupil*1.1,r))*.16;c+=vec3(.16,.24,.15)*glow*smoothstep(1.,.4,r)*fr;
  c*=mix(.22,1.,smoothstep(0.,.42,up-b));
  vec3 R=reflect(-normalize(wv),normalize(wn));float fz=.04+.55*pow(1.-max(dot(normalize(wn),normalize(wv)),0.),3.);vec3 env=mix(skyB*.55,skyA,smoothstep(-.05,.6,R.y))*smoothstep(-.35,.05,R.y+.06*sin(R.x*9.+R.z*7.));float shade=smoothstep(.02,.22,up-b);c+=env*fz*shade;float sp=max(dot(R,normalize(keyDir)),0.);c+=(key*(smoothstep(.955,.975,sp)*1.25+pow(sp,14.)*.10))*shade;
@@ -168,7 +168,7 @@ void main(){vec3 N=normalize(n),V=normalize(v),A=normalize(vec3(.965,.05,.255*z)
     for (const s of "LR") {
       const top = rest[id["s" + s]][0].clone().applyMatrix4(mats[id.chest]); top.y += p["s" + s][1]; put(id["s" + s], top, turn(p.chest + p["s" + s][0], -tw));
       for (const k of "hf") {
-        const b = i => id[k + s + i], foot = p[k + s], z = s === "L" ? 1 : -1, sitz = k === "h" ? ramp(foot[2], 0.4, 1) : 0, zf = rest[b(3)][0].z * lerp(k === "h" ? 0.80 : 0.74, 1.35, sitz), hip = k === "h" ? rest[b(0)][0].clone().applyMatrix4(mats[id.pelvis]) : end(id["s" + s]);
+        const b = i => id[k + s + i], foot = p[k + s], z = s === "L" ? 1 : -1, sitz = k === "h" ? ramp(foot[2], 0.4, 1) : 0, zf = rest[b(3)][0].z * lerp(k === "h" ? 0.80 : 0.90, 1.35, sitz), hip = k === "h" ? rest[b(0)][0].clone().applyMatrix4(mats[id.pelvis]) : end(id["s" + s]);
         const ank = new V3(foot[0], foot[1], zf), md = dir[b(2)].clone().applyAxisAngle(Z, foot[2]), hock = ank.clone().addScaledVector(md, -len[b(2)]), a = len[b(0)], c = len[b(1)], d3 = hock.clone().sub(hip), full = d3.length(), st = clamp(full / ((a + c) * 0.985), 1, 1.10), A = a * st, C = c * st, d = Math.min(full, (A + C) * 0.999);
         d3.normalize(); const pole = v0.set(k === "h" ? 1 : -1, k === "h" ? 0.25 : -0.05, z * (k === "h" ? 0.22 : 0.12)); pole.addScaledVector(d3, -pole.dot(d3)).normalize();
         const u = (A * A + d * d - C * C) / (2 * d), h = Math.sqrt(Math.max(0, A * A - u * u)), knee = hip.clone().addScaledVector(d3, u).addScaledVector(pole, h), hk = hip.clone().addScaledVector(d3, d), an = hk.clone().addScaledVector(md, len[b(2)]);

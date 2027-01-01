@@ -33,8 +33,8 @@ nav a:hover,nav a:focus-visible{background-size:100% 1px}
 #hello .big{font-family:'Newsreader',serif;font-weight:700;letter-spacing:0;line-height:.92;white-space:nowrap;margin:0;max-width:none}
 #hello p+p{font-family:'Newsreader',serif;font-size:clamp(1.5rem,2.3vw,2.5rem);line-height:1.2;letter-spacing:-.015em;max-width:17em;text-wrap:balance;margin-top:.7em}
 #hint{position:absolute;left:var(--edge);bottom:30px;opacity:0;font-size:1rem}
-#jobs,#mirror{position:absolute;inset:0;opacity:0;visibility:hidden}
-#jobs h3{position:absolute;left:0;top:0;transform-origin:0 50%;white-space:nowrap;font-size:clamp(1.8rem,2.7vw,3.2rem);line-height:1;will-change:transform,opacity}
+#jobs,#craft,#mirror{position:absolute;inset:0;opacity:0;visibility:hidden}
+#jobs h3,#craft h3{position:absolute;left:0;top:0;transform-origin:0 50%;white-space:nowrap;font-size:clamp(1.8rem,2.7vw,3.2rem);line-height:1;will-change:transform,opacity}
 .in{position:absolute;left:0;top:0;opacity:0}
 .in p{text-wrap:pretty}
 .in .won,.num b,.vs b{font-family:'Newsreader',serif;font-weight:400;letter-spacing:-.02em;line-height:1.1}
@@ -48,6 +48,9 @@ nav a:hover,nav a:focus-visible{background-size:100% 1px}
 .vs i{grid-column:1/-1;height:3px;margin-top:.35em;background:currentColor;transform-origin:0 50%;min-width:3px}
 .go{display:inline-block;color:inherit;font-weight:500;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px;pointer-events:auto;transition:text-underline-offset .35s cubic-bezier(.16,1,.3,1)}
 .in .go{margin-top:1em}
+/* The tools of each step light up one by one */
+.kit{list-style:none;display:flex;flex-wrap:wrap;gap:.18em .95em;margin-top:.95em;font-family:'Newsreader',serif;font-size:1.42em;line-height:1.25;letter-spacing:-.015em}
+.kit li{will-change:opacity}
 .go:hover,.go:focus-visible{text-underline-offset:10px}
 #mirror .w{position:absolute;left:0;top:0;line-height:1;white-space:nowrap;transform-origin:0 80%;will-change:transform}
 #mirror .intro,#mirror .f{position:absolute;left:0;top:0;opacity:0;will-change:transform,opacity;text-wrap:pretty}
@@ -80,7 +83,7 @@ nav a:hover,nav a:focus-visible{background-size:100% 1px}
 #end a:hover,#end a:focus-visible{transform:translateX(12px)}
 a:focus-visible{outline:2px solid currentColor;outline-offset:6px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media(max-width:760px){:root{--edge:20px}body{line-height:1.42}header{top:14px;left:20px;right:20px}header b{font-size:1.45rem}header span{font-size:.94rem}nav{gap:15px;padding-top:4px}nav a:first-child{display:none}#hello,#hint{left:20px}#hint{bottom:18px}.say h2{font-size:1.95rem}.say p{margin-top:.7em}#jobs h3{font-size:1.75rem}.in .won,.vs b{font-size:1.45em}.num b{font-size:2.7rem}.vs div+div{margin-top:.3em}.in>div+p,.in>p:not(:first-child){margin-top:.55em}#love blockquote{margin-top:1em}#love cite{margin-top:.4em}.in .go{margin-top:.6em}#mirror .f h3{font-size:1.5rem}#mirror .f p{margin-top:6px}#love p{font-size:1.24rem;line-height:1.46}#end h2{font-size:2.15rem}#end ul{margin-top:.8em}#end b{font-size:1.55rem}}
+@media(max-width:760px){:root{--edge:20px}body{line-height:1.42}header{top:14px;left:20px;right:20px}header b{font-size:1.45rem}header span{font-size:.94rem}nav{gap:15px;padding-top:4px}nav a:first-child{display:none}#hello,#hint{left:20px}#hint{bottom:18px}.say h2{font-size:1.95rem}.say p{margin-top:.7em}#jobs h3,#craft h3{font-size:1.75rem}.in .won,.vs b{font-size:1.45em}.num b{font-size:2.7rem}.vs div+div{margin-top:.3em}.in>div+p,.in>p:not(:first-child){margin-top:.55em}#love blockquote{margin-top:1em}#love cite{margin-top:.4em}.in .go{margin-top:.6em}#mirror .f h3{font-size:1.5rem}#mirror .f p{margin-top:6px}#love p{font-size:1.24rem;line-height:1.46}#end h2{font-size:2.15rem}#end ul{margin-top:.8em}#end b{font-size:1.55rem}}
 @media(prefers-reduced-motion:reduce){.ic,.ic *,nav a,#end a{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -97,6 +100,7 @@ a:focus-visible{outline:2px solid currentColor;outline-offset:6px}
   <section id="jobs" aria-label="Work at Moneyview"></section>
   <div class="say" data-at="12.4 13.4"><h2>All that data led to one question.</h2><p>What do people really mean when they tell you something? I wanted to build something that could answer it for anyone.</p></div>
   <section id="mirror" aria-label="Mirror"><h2 class="w">Mirror</h2><p class="intro">So now I am building this. Mirror is a consumer intelligence platform. It shows a company who its customers truly are, in their own words. It is still growing.</p><a class="go" href="https://prima23.vercel.app" target="_blank" rel="noopener">Open Mirror</a></section>
+  <section id="craft" aria-label="How I build, end to end"></section>
   <div class="say" id="end" data-at="29.95 99"><h2>That’s me. Come say hello.</h2><ul>
     <li><a href="https://at23.vercel.app"><b>Portfolio</b><span>at23.vercel.app</span></a></li>
     <li><a href="mailto:bulususathvik7890@gmail.com"><b>Email</b><span>Write to me</span></a></li>

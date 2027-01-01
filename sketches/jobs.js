@@ -10,3 +10,11 @@ export const JOBS = [
   { id: "groups", area: 2, fig: 4, say: "Every discussion in one place.", text: "Group discussions used to live in separate files. Side by side, the team can finally compare them." },
 ];
 export const AREAS = ["AI research automation", "AI voice agents", "Analytical dashboards"];
+
+/* How Sathvik builds, end to end. The skills are the ones on the live site */
+export const CRAFT = [
+  { title: "End to end starts with why.", text: "The problem you hear about is rarely the real one. I keep asking until I find it, then check it against the data.", kit: ["Python", "SQL", "BigQuery", "Pandas", "Statistics"] },
+  { title: "Then I give it a mind.", text: "I pick the right model for the job, show it what good looks like and check what it says.", kit: ["Claude", "Gemini", "OpenAI", "Ollama", "Prompt engineering", "Structured outputs"] },
+  { title: "Then I give it a face.", text: "A good product should feel obvious the first time you open it.", kit: ["React", "Next.js", "Tailwind CSS", "Node.js", "PostgreSQL"] },
+  { title: "Then I go round again.", text: "Real use shows me what I missed. I watch, fix it and make it better.", kit: ["Metabase", "Streamlit", "Git", "GitHub", "Notion"] },
+];
