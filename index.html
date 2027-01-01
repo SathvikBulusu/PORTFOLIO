@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sathvik Bulusu, AT23</title>
-<meta name="description" content="I love building products, end to end. Walk with a snow leopard through my work: AI research, voice agents and dashboards at Moneyview, and Mirror.">
+<meta name="description" content="I got a snow leopard to show you around my work. You scroll, it does all the cardio. Stay till the end, then scroll back up.">
 <link rel="canonical" href="https://at23.vercel.app/">
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="/icon-180.png">
 <meta name="theme-color" content="#0B1114">
 <meta property="og:type" content="website"><meta property="og:site_name" content="AT23"><meta property="og:url" content="https://at23.vercel.app/">
-<meta property="og:title" content="Sathvik Bulusu, AT23"><meta property="og:description" content="I love building products, end to end. Walk with a snow leopard through my work: AI research, voice agents and dashboards at Moneyview, and Mirror.">
+<meta property="og:title" content="Sathvik Bulusu, AT23"><meta property="og:description" content="I got a snow leopard to show you around my work. You scroll, it does all the cardio. Stay till the end, then scroll back up.">
 <meta property="og:image" content="https://at23.vercel.app/preview.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A snow leopard sitting on a ridge at sunrise, beside the words: Hey, I am Sathvik.">
 <meta name="twitter:card" content="summary_large_image">
 <!-- Vercel Web Analytics: visitors, pages, referrers and countries in the Vercel dashboard -->
@@ -101,13 +101,17 @@ header{transition:color .25s ease}.wide header{color:#F6F2E8}
 #end a{display:flex;align-items:baseline;gap:16px;padding:.34em 0;color:inherit;text-decoration:none;pointer-events:auto;transition:transform .6s cubic-bezier(.16,1,.3,1),opacity .4s ease}
 #end b{font-family:'Newsreader',serif;font-weight:400;font-size:clamp(1.5rem,2.05vw,2.4rem);line-height:1.12;letter-spacing:-.02em}
 #end a span{font-size:1rem;opacity:.8}
+/* The way back up is a second story, so the last page says so */
+#up{position:absolute;z-index:3;left:var(--edge);bottom:30px;opacity:0;display:flex;gap:.7em;font-size:1rem}#up i{font-style:normal}#up svg{flex:none;width:.85em;height:1.06em;margin-top:.24em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;animation:rise 2.6s ease-in-out infinite}@keyframes rise{50%{transform:translateY(-5px)}}
 #end ul:hover a:not(:hover){opacity:.5}
 #end a:hover,#end a:focus-visible{transform:translateX(12px)}
 a:focus-visible{outline:2px solid currentColor;outline-offset:6px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(max-height:479px){:root{--edge:max(4.4vw,20px)}body{font-size:.92rem;line-height:1.38}header{top:12px}.say h2{font-size:1.7rem}#jobs h3{font-size:1.45rem}#craft h2{font-size:1.1rem}#craft h3{font-size:2.3rem}.in .won{font-size:1.5rem}.num b{font-size:1.9rem}.vs b{font-size:1.2em}.in>div+p,.in>p:not(:first-child){margin-top:.35em}.in .go{margin-top:.35em}#mirror .f h3{font-size:1.25rem}#mirror .f p{margin-top:4px}#love p{font-size:1.1rem}#love blockquote{font-size:1.3rem;margin-top:.5em}#love cite{margin-top:.2em}#foot{display:none}#hello p+p{font-size:1.15rem}}
 @media(max-width:760px) and (min-height:480px){:root{--edge:20px}body{line-height:1.42}header{top:14px;left:20px;right:20px}header b{font-size:1.45rem}header span{font-size:.94rem}nav{gap:15px;padding-top:4px}nav a:first-child{display:none}#hello,#foot{left:20px}#foot{bottom:12px;color:#000;right:20px;gap:.6em}.say h2{font-size:1.95rem}.say p{margin-top:.7em}#jobs h3{font-size:1.75rem}#craft h3{font-size:2.5rem}.in .won{font-size:1.9rem}.vs b{font-size:1.45em}.num b{font-size:2.7rem}.vs div+div{margin-top:.3em}.in>div+p,.in>p:not(:first-child){margin-top:.55em}#love blockquote{margin-top:1em}#love cite{margin-top:.4em}.in .go{margin-top:.6em}#mirror .f h3{font-size:1.5rem}#mirror .f p{margin-top:6px}#love p{font-size:1.24rem;line-height:1.46}#end h2{font-size:2.15rem}#end ul{margin-top:.8em}#end b{font-size:1.55rem}}
-@media(prefers-reduced-motion:reduce){.ic,.ic *,nav a,#end a{animation:none!important;transition:none!important}}
+@media(max-width:759px),(max-height:479px){#up{bottom:auto;right:20px}}@media(max-height:479px){#end .views,#up i{display:none}}
+@media(max-width:759px) and (min-height:480px) and (max-height:700px){#end .views,#up i{display:none}#end h2{font-size:1.75rem}#end ul{margin-top:.8em}#end a{padding:.2em 0}}
+@media(prefers-reduced-motion:reduce){#up{display:none}.ic,.ic *,nav a,#end a{animation:none!important;transition:none!important}}
 @media (max-width:370px){#hint{display:none}#foot{justify-content:flex-end}}
 </style>
 </head>
@@ -120,6 +124,7 @@ a:focus-visible{outline:2px solid currentColor;outline-offset:6px}
   <h1 class="sr">Hey, I am Sathvik Bulusu. I love building products, end to end.</h1>
   <div class="say" id="hello" data-at="-1 0.85"><p class="big" aria-hidden="true">Hey,<br>I am Sathvik.</p><p>I love building products, end to end.</p></div>
   <div id="foot"><p class="views" id="seen"></p><p id="hint"></p></div>
+  <p id="up"><svg viewBox="0 0 16 20" aria-hidden="true"><path d="M8 18.500V2M2 8l6-6 6 6"/></svg><span>Not done yet. Scroll back up<i> to see how the leopard got here</i>.</span></p>
   <div class="say" id="love" data-at="1.3 3.25"><p>Most of my inspiration comes from media and products. The {film} films and series that hold you in one scene. The {pad} games that teach without a word. The {song} songs on repeat until the work is done. And the {box} products so good you forget someone made them.</p><blockquote data-late="2.35"><q>Starvation, in small doses, triggers an increase in energy, clarity, aggression.</q><cite>Bobby Axelrod, Billions</cite></blockquote></div>
   <div class="say" data-at="4.85 6.0"><h2>At Moneyview I worked on AI research automation, AI voice agents, analytical dashboards and a lot more.</h2><a class="go" href="./work.html">Read about each one in detail</a></div>
   <section id="jobs" aria-label="Work at Moneyview"></section>

@@ -1,14 +1,14 @@
 /* Shared Redis client for the API routes. The leading underscore stops Vercel
    from turning this file into a route.
-   The database is connected in Vercel as "august_stone", so its variables carry
-   that prefix. The plain Upstash names also work. */
+   A database added in Vercel sets the KV_ names. The august_stone_ names belong
+   to an older database and are only used when there is nothing newer. */
 import { Redis } from "@upstash/redis";
 
 const env = process.env;
 
 export const redis = new Redis({
-  url:   env.august_stone_KV_REST_API_URL   || env.UPSTASH_REDIS_REST_URL,
-  token: env.august_stone_KV_REST_API_TOKEN || env.UPSTASH_REDIS_REST_TOKEN,
+  url:   env.KV_REST_API_URL   || env.UPSTASH_REDIS_REST_URL   || env.august_stone_KV_REST_API_URL,
+  token: env.KV_REST_API_TOKEN || env.UPSTASH_REDIS_REST_TOKEN || env.august_stone_KV_REST_API_TOKEN,
 });
 
 /* Preview deployments share the database, so they count under their own keys

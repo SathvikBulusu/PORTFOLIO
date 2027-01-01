@@ -32,12 +32,14 @@ The live site is the walk: `index.html` (the story) and `work.html` (the longer 
 | `src/walk/climb.js` | The climb shown while scrolling back: how Musu got up to the ridge. `STEPS` are the nine things Musu stands on (ground, log, rock, two boughs, rock, leaning pine, rock, ridge), `WHEN2` and `SKIES` the light from night to the story's sunrise, `SHOTS` the camera by place in the story |
 | `src/walk/views.js` | The view count, used by both pages |
 | `src/walk/tools/sculpt_leopard.py`, `pack_leopard.py` | Generate `leopard.json`, `body.bin`, `fur.bin` and `fur-more.bin` |
-| `api/visitors.js`, `api/_redis.js` | Vercel function and Redis client behind the count (database variables are prefixed `august_stone_`; previews count under separate keys). `api/likes.js` belongs to the old site |
+| `api/visitors.js`, `api/_redis.js` | Vercel function and Redis client behind the count (uses the `KV_REST_API_*` names a Vercel database sets, then the older `august_stone_` ones; previews count under separate keys). `api/likes.js` belongs to the old site |
 | `public/` | `favicon.ico`, `icon-180.png`, `icon-192.png` (Musu's real 3D face, never a drawing: it looked like a cartoon tiger), `preview.jpg` (1200x630, shown when the link is shared) and `resume.pdf` |
 
 **Loading:** phones fetch `body.bin` and `fur.bin` (3.7 MB); computers also fetch `fur-more.bin` (7.2 MB in all). `fur.bin` holds the first 42% of the hairs, the same share as `PHONE` in `leopard.js` and `SHARE` in `pack_leopard.py`: change both together. If loading takes over half a second, the first words show at once on a sunrise gradient (`openWith()`, `greeted`) and only Musu forms from dots afterwards.
 
-**Views:** the page shows the number of visitors as "N views", at the bottom of the opening and under the contact links. A browser counts once as a visitor and once per tab session as a visit. If the call fails nothing is shown; never add a made-up fallback. `npm run dev` does not serve `/api`, so the count is hidden locally. Vercel Web Analytics loads from both pages. When the opening changes, take `preview.jpg` again.
+**Views:** the page shows the number of visitors as "N views", at the bottom of the opening and under the contact links. A browser counts once as a visitor and once per tab session as a visit. If the call fails nothing is shown; never add a made-up fallback. `npm run dev` does not serve `/api`, so the count is hidden locally. Vercel Web Analytics loads from both pages. When the opening changes, take `preview.jpg` again. The link description is short, funny and in Sathvik's voice, never a list of work.
+
+**The climb is an easter egg:** the last page tells people to scroll back up (`#up`). It is hidden with reduced motion, which has no climb.
 
 Words sit directly in the scene: no boxes, panes, cards, haze or blur behind text, and nothing over the lake's reflections. The background only goes soft in the close-ups that have no words (`SOFT`), and Musu stays sharp in them. `flag()` in `glass.js` only limits how bright or dark the scene gets towards the words, and it leaves Musu alone (the leopard is drawn with alpha 0). When a scene or its light changes, measure text contrast against the real pixels (4.5 for small text, 3 for large), including the name and menu.
 
