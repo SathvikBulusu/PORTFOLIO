@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sathvik Bulusu</title>
-<meta name="description" content="I got a snow leopard to show you around my work. You scroll, it does all the cardio. Stay till the end, then scroll back up.">
+<meta name="description" content="Hi, I’m Sathvik, an applied AI engineer. I build AI products end to end, from research automation to voice agents. Open to work.">
 <link rel="canonical" href="https://at23.vercel.app/">
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="/icon-180.png">
 <meta name="theme-color" content="#0B1114">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Sathvik Bulusu"><meta property="og:url" content="https://at23.vercel.app/">
-<meta property="og:title" content="Sathvik Bulusu"><meta property="og:description" content="I got a snow leopard to show you around my work. You scroll, it does all the cardio. Stay till the end, then scroll back up.">
-<meta property="og:image" content="https://at23.vercel.app/preview.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A snow leopard sitting on a ridge at sunrise, beside the words: Hey, I am Sathvik.">
+<meta property="og:title" content="Sathvik Bulusu"><meta property="og:description" content="Hi, I’m Sathvik, an applied AI engineer. I build AI products end to end, from research automation to voice agents. Open to work.">
+<meta property="og:image" content="https://at23.vercel.app/preview.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A snow leopard sitting on a ridge at sunrise, beside the words: Hey, I’m Sathvik.">
 <meta name="twitter:card" content="summary_large_image">
 <!-- Vercel Web Analytics: visitors, pages, referrers and countries in the Vercel dashboard -->
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script><script defer src="/_vercel/insights/script.js"></script>
@@ -32,6 +32,9 @@ header span,nav a{font-size:1rem}
 nav{display:flex;gap:28px;padding-top:7px}
 nav a{color:inherit;text-decoration:none;pointer-events:auto;padding:4px 0;font-weight:500;background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .45s cubic-bezier(.16,1,.3,1)}
 nav a:hover,nav a:focus-visible{background-size:100% 1px}
+/* The one button on the page: it leads to the ways to reach Sathvik */
+.hire,nav a.hire{background:#F6F2E8;color:#12171A;text-decoration:none;font-weight:500;border-radius:99px;padding:9px 17px;margin:-5px 0;transition:background-color .3s ease,transform .5s cubic-bezier(.16,1,.3,1)}
+nav a.hire:hover,nav a.hire:focus-visible{background:#fff;transform:translateY(-2px)}
 .words{transition:opacity .5s ease;pointer-events:none}
 .drag .words{opacity:.12}
 /* Words sit in the scene itself, on one left edge under the name. The rest belongs to the leopard. */
@@ -70,6 +73,7 @@ header div{position:relative;pointer-events:auto;cursor:default;transition:trans
 #up{opacity:0}#sub p,#up p{position:absolute;left:50%;top:50%;width:min(92vw,46em);transform:translate(-50%,-50%);text-align:center;color:#F6F2E8;font-size:clamp(1.05rem,1.45vw,1.6rem);line-height:1.35;text-wrap:balance}
 .go:hover,.go:focus-visible{text-underline-offset:10px}
 #mirror .w{position:absolute;left:0;top:0;line-height:1;white-space:nowrap;transform-origin:0 80%;will-change:transform}
+#mirror .wip{position:absolute;left:0;top:0;opacity:0;font-size:1rem;line-height:1.2;white-space:nowrap}
 #mirror .intro,#mirror .f{position:absolute;left:0;top:0;opacity:0;will-change:transform,opacity;text-wrap:pretty}
 #mirror .intro{font-family:'Newsreader',serif;font-size:clamp(1.3rem,1.75vw,2.1rem);line-height:1.25;letter-spacing:-.012em}
 #mirror .f h3{font-size:clamp(1.5rem,2.05vw,2.4rem)}
@@ -108,8 +112,12 @@ header{transition:color .25s ease}.wide header{color:#F6F2E8}
 #end a:hover,#end a:focus-visible{transform:translateX(12px)}
 a:focus-visible{outline:2px solid currentColor;outline-offset:6px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media(max-height:479px){:root{--edge:max(4.4vw,20px)}body{font-size:.92rem;line-height:1.38}header{top:12px}.say h2{font-size:1.7rem}#jobs h3{font-size:1.45rem}#craft h2{font-size:1.1rem}#craft h3{font-size:2.3rem}.in .won{font-size:1.5rem}.num b{font-size:1.9rem}.vs b{font-size:1.2em}.in>div+p,.in>p:not(:first-child){margin-top:.35em}.in .go{margin-top:.35em}#mirror .f h3{font-size:1.25rem}#mirror .f p{margin-top:4px}#love p{font-size:1.1rem}#love blockquote{font-size:1.3rem;margin-top:.5em}#love cite{margin-top:.2em}#hint{display:none}#hello p+p{font-size:1.15rem}}
-@media(max-width:760px) and (min-height:480px){:root{--edge:20px}body{line-height:1.42}header{top:14px;left:20px;right:20px}header b{font-size:1.45rem}header span{font-size:.94rem}nav{gap:15px;padding-top:4px}nav a:first-child{display:none}#hello,#hint{left:20px}#hint{bottom:12px;color:#000}.say h2{font-size:1.95rem}.say p{margin-top:.7em}#jobs h3{font-size:1.75rem}#craft h3{font-size:2.5rem}.in .won{font-size:1.9rem}.vs b{font-size:1.45em}.num b{font-size:2.7rem}.vs div+div{margin-top:.3em}.in>div+p,.in>p:not(:first-child){margin-top:.55em}#love blockquote{margin-top:1em}#love cite{margin-top:.4em}.in .go{margin-top:.6em}#mirror .f h3{font-size:1.5rem}#mirror .f p{margin-top:6px}#love p{font-size:1.24rem;line-height:1.46}#end h2{font-size:2.15rem}#end ul{margin-top:.8em}#end b{font-size:1.55rem}}
+@media(max-height:479px){:root{--edge:max(4.4vw,20px)}body{font-size:.92rem;line-height:1.38}header{top:12px}.say h2{font-size:1.7rem}#jobs h3{font-size:1.45rem}#craft h2{font-size:1.1rem}#craft h3{font-size:2.3rem}.in .won{font-size:1.5rem}.num b{font-size:1.9rem}.vs b{font-size:1.2em}.in>div+p,.in>p:not(:first-child){margin-top:.35em}.in .go{margin-top:.35em}#mirror .f h3{font-size:1.25rem}#mirror .f p{margin-top:4px}#love p{font-size:1.1rem}#love blockquote{font-size:1.3rem;margin-top:.5em}#love cite{margin-top:.2em}#hint{display:none}#hello p+p{font-size:1.15rem}#end h2{font-size:1.45rem}#end p{margin-top:.35em}#end ul{margin-top:.4em}#end a{padding:.1em 0}#end b{font-size:1.25rem}#end a span{font-size:.94rem}}
+@media(max-width:760px) and (min-height:480px){:root{--edge:20px}body{line-height:1.42}header{top:14px;left:20px;right:20px}header b{font-size:1.45rem}header span{font-size:.94rem}nav{gap:15px;padding-top:4px}nav a:first-child,nav a[href="#contact"]:not(.hire){display:none}nav a.hire{padding:7px 13px;margin:-3px 0}#hello,#hint{left:20px}#hint{bottom:12px;color:#000}.say h2{font-size:1.95rem}.say p{margin-top:.7em}#jobs h3{font-size:1.75rem}#craft h3{font-size:2.5rem}.in .won{font-size:1.9rem}.vs b{font-size:1.45em}.num b{font-size:2.7rem}.vs div+div{margin-top:.3em}.in>div+p,.in>p:not(:first-child){margin-top:.55em}#love blockquote{margin-top:1em}#love cite{margin-top:.4em}.in .go{margin-top:.6em}#mirror .f h3{font-size:1.5rem}#mirror .f p{margin-top:6px}#love p{font-size:1.24rem;line-height:1.46}#end h2{font-size:2.15rem}#end ul{margin-top:.8em}#end b{font-size:1.55rem}}
+/* Phones: the quote and the long texts are smaller, and smaller again on a short screen, so the leopard has its own half */
+@media(max-width:760px) and (min-height:480px){header span,nav a{white-space:nowrap}#love p{font-size:1.16rem;line-height:1.42}#love q{font-size:1.42rem;line-height:1.14}#love blockquote{margin-top:.85em}#love cite{font-size:.94rem}}
+@media(max-width:400px) and (min-height:480px){nav{gap:12px}nav a,header span{font-size:.9rem}nav a.hire{padding:6px 11px}}
+@media(max-width:760px) and (min-height:480px) and (max-height:750px){.say h2{font-size:1.7rem}#love p{font-size:1.04rem;line-height:1.38}#love q{font-size:1.24rem}#jobs h3{font-size:1.5rem}.in .won{font-size:1.5rem}.num b{font-size:2.2rem}.in p:not(.won){font-size:.95rem;line-height:1.38}.in .go{margin-top:.45em}#mirror .f h3{font-size:1.35rem}#end h2{font-size:1.75rem}#end p{margin-top:.5em}#end ul{margin-top:.45em}#end b{font-size:1.35rem}#end a{padding:.24em 0}}
 /* No room for a third line under the name: the views show under the menu */
 @media(max-width:760px),(max-height:479px){header div{position:static}.views{left:auto;right:0;top:auto;bottom:0;margin:0;font-size:.94rem}}
 .counted header div:hover .views{opacity:1;transform:none}@media(min-width:761px) and (min-height:480px){.counted header div:hover{transform:translateY(-10px)}}
@@ -120,18 +128,18 @@ a:focus-visible{outline:2px solid currentColor;outline-offset:6px}
 <div id="walk"><main id="view">
   <canvas id="gl" aria-hidden="true"></canvas>
   <div class="bar35 up" aria-hidden="true"></div><div class="bar35 down" aria-hidden="true"></div><p id="place" aria-hidden="true"></p><div id="sub"></div><div id="up"><p>Not done yet. Scroll back up to see how the leopard got here.</p></div>
-  <header><div><b>AT23</b><span>Sathvik Bulusu</span><p class="views"></p></div><nav aria-label="Jump to"><a href="#start">Start</a><a href="#work">Work</a><a href="#mirror-story">Mirror</a><a href="#contact">Contact</a></nav></header>
+  <header><div><b>AT23</b><span>Sathvik Bulusu</span><p class="views"></p></div><nav aria-label="Jump to"><a href="#start">Start</a><a href="#work">Work</a><a href="#mirror-story">Mirror</a><a href="#contact">Contact</a><a class="hire" href="#contact">Open to work</a></nav></header>
   <div class="words">
-  <h1 class="sr">Hey, I am Sathvik Bulusu. I love building products, end to end.</h1>
-  <div class="say" id="hello" data-at="-1 0.85"><p class="big" aria-hidden="true">Hey,<br>I am Sathvik.</p><p>I love building products, end to end.</p></div>
+  <h1 class="sr">Hey, I’m Sathvik Bulusu. I’m passionate about building products that make a real difference.</h1>
+  <div class="say" id="hello" data-at="-1 0.85"><p class="big" aria-hidden="true">Hey,<br>I’m Sathvik.</p><p>I’m passionate about building products that make a real difference.</p></div>
   <p id="hint"></p>
   
   <div class="say" id="love" data-at="1.3 3.25"><p>Most of my inspiration comes from media and products. The {film} films and series that hold you in one scene. The {pad} games that teach without a word. The {song} songs on repeat until the work is done. And the {box} products so good you forget someone made them.</p><blockquote data-late="2.35"><q>Starvation, in small doses, triggers an increase in energy, clarity, aggression.</q><cite>Bobby Axelrod, Billions</cite></blockquote></div>
   <div class="say" data-at="4.85 6.0"><h2>At Moneyview I worked on AI research automation, AI voice agents, analytical dashboards and a lot more.</h2><a class="go" href="./work.html">Read about each one in detail</a></div>
   <section id="jobs" aria-label="Work at Moneyview"></section>
-  <section id="mirror" aria-label="Mirror"><h2 class="w">Mirror</h2><p class="intro">Mirror was built to address the core problem of understanding consumers in the age of AI.</p><a class="go" href="https://prima23.vercel.app" target="_blank" rel="noopener">Open Mirror</a></section>
+  <section id="mirror" aria-label="Mirror"><h2 class="w">Mirror</h2><p class="wip">Work in progress</p><p class="intro">Mirror was built to address the core problem of understanding consumers in the age of AI.</p><a class="go" href="https://prima23.vercel.app" target="_blank" rel="noopener">Open Mirror</a></section>
   <section id="craft" aria-label="How I build products"><h2>How I build products</h2></section>
-  <div class="say" id="end" data-at="29.95 99"><h2>Whatever I build, I want it to feel like an experience.</h2><ul>
+  <div class="say" id="end" data-at="29.95 99"><h2>Whatever I build, I want it to feel like an experience.</h2><p>I’m open to work. If you’re building something, let’s talk.</p><ul>
     <li><a href="mailto:bulususathvik7890@gmail.com"><b>Email</b><span>Write to me</span></a></li>
     <li><a href="/resume.pdf" target="_blank" rel="noopener"><b>Resume</b><span>One page</span></a></li>
     <li><a href="https://www.linkedin.com/in/bulusu-sathvik/" target="_blank" rel="noopener"><b>LinkedIn</b><span>bulusu-sathvik</span></a></li>
